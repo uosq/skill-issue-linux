@@ -5,8 +5,6 @@
 #include "cgametrace.h"
 #include "ienginetrace.h"
 
-#include "../../thirdparty/sol3/sol.hpp"
-
 enum
 {
 	SKIP_CHECK,
@@ -71,16 +69,4 @@ public:
 	CBaseEntity *pSkip = nullptr;
 
 	int iTeam	   = -1;
-};
-
-class CTraceFilterLua : public ITraceFilter
-{
-public:
-	CTraceFilterLua(sol::function cb) : callback(std::move(cb)) {}
-
-	bool ShouldHitEntity(IHandleEntity *pServerEntity, int nContentsMask) override;
-	TraceType_t GetTraceType() const override;
-
-private:
-	sol::function callback;
 };

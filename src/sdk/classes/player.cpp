@@ -48,7 +48,7 @@ ADD_SIG(CBaseAnimating_UpdateClientSideAnimation, "client.so", "80 BF D0 0A 00 0
 /*
 explained in the function implementation
 */
-ADD_SIG(CTFPlayer_GetEffectiveInvisibility, "client.so", "55 48 89 E5 41 56 41 55 4C 8D AF 78 1E 00 00 41 54 49 89 FC 4C 89 EF 53 E8")
+ADD_SIG_OFF(CTFPlayer_GetEffectiveInvisibility, "client.so", "F3 0F 11 45 DC 48 8B 00", -29)
 
 bool CTFPlayer::IsAlive()
 {
@@ -158,6 +158,7 @@ int CTFPlayer::GetWaterLevel()
 float CTFPlayer::GetEffectiveInvisibilityLevel()
 {
 	// xref: taunt_attr_player_invis_percent
+	// this xref leads directly to C_TFPlayer::GetEffectiveInvisibilityLevel!
 	using GetEffectiveInvisibilityLevelFn = float (*)(void *thisptr);
 
 	static auto orig =

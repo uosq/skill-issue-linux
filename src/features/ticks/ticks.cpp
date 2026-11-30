@@ -15,24 +15,22 @@
 #include "../../sdk/definitions/protocol.h"
 #include "../../sdk/definitions/cclientstate.h"
 
-#include "../scriptmanager/scriptmanager.h"
-
 #include "../../sdk/signatures/signatures.h"
 
 // Host_ShouldRun(void) 48 8B 15 ? ? ? ? B8 01 00 00 00 8B 72 58
 // func to get net_time CReplayServer::GetOnlineTime(CReplayServer*) 48 8D 05 ?
 // ? ? ? 66 0F EF C9 F3 0F 5A 8F DC 93 00 00
 
-// host_frametime_unbounded	F3 0F 10 00 48 8D 05 ?? ?? ?? ?? F3 0F 10 08 48
-// 8B 07 48 8B 40 68 48 39 D0 0F 85 ?? ?? ?? ?? 8B 47 10
-// host_frametime_stddeviation	F3 0F 10 08 48 8B 07 48 8B 40 68 48 39 D0 0F 85
-// ?? ?? ?? ?? 8B 47 10
+// host_frametime_unbounded_addr and host_frametime_stddeviation_addr I used the function CBaseClient::SendSnapshot
+// xref: NET_Tick (its being called from TraceNetworkData( msg, "NET_Tick" ); )
+// it is used in the NET_Tick tickmsg ( pFrame->tickcount, host_frametime_unbounded, host_frametime_stddeviation )
+// can probably use the one in CL_Move as well but it is very broken in my ghidra project so i can't see shit with it lmao
 
 ADD_SIG(net_time_addr, "engine.so", "48 8D 05 ? ? ? ? 66 0F EF C9 F3 0F 5A 8F DC 93 00 00")
-ADD_SIG(host_frametime_unbounded_addr, "engine.so", "48 8D 05 ? ? ? ? F3 0F 10 08 48 8B 07 48 8B 40 ?")
-ADD_SIG(host_frametime_stddeviation_addr, "engine.so", "48 8D 05 ? ? ? ? 48 8D 15 ? ? ? ? 49 8B BC 24 ? ? ? ?")
+ADD_SIG_OFF(host_frametime_unbounded_addr, "engine.so", "48 8D 51 10 48 89 55 90", -7)
+ADD_SIG_OFF(host_frametime_stddeviation_addr, "engine.so", "48 8D 51 10 48 89 55 90", -23)
 ADD_SIG(host_state_addr, "engine.so", "48 8D 05 ? ? ? ? 48 83 38 00 74 ? E9")
-ADD_SIG(Con_NXPrintf, "engine.so", "55 49 89 F2 48 89 E5 41 55 41 54 49 89 FC 48 81 EC D0 10 00 00")
+//ADD_SIG(Con_NXPrintf, "engine.so", "55 49 89 F2 48 89 E5 41 55 41 54 49 89 FC 48 81 EC D0 10 00 00")
 ADD_SIG(Host_ShouldRun, "engine.so", "48 8B 15 ? ? ? ? B8 01 00 00 00 8B 72 58")
 
 using Host_ShouldRunFn = bool (*)(void);
@@ -72,8 +70,6 @@ void TickManager::Post_CreateMove(int sequence_number)
 	features::aimbot.Run(pLocal, pWeapon, pCmd);
 	features::trigger.Run(pLocal, pWeapon, pCmd);
 	features::warp.RunCreateMove(pLocal, pWeapon, pCmd);
-
-	features::scriptmanager.CallHooks("CreateMove", pCmd);
 
 	if (reinterpret_cast<CClientState *>(interfaces::ClientState)->chokedcommands >= 21)
 		m_bSendPacket = true;
@@ -206,7 +202,8 @@ void TickManager::CL_Move(float accumulated_extra_samples, bool bFinalTick)
 	if (hasProblem && cl->m_nDeltaTick != -1)
 	{
 		using Con_NXPrintf   = void (*)(const con_nprint_t *, const char *fmt, ...);
-		static auto original = reinterpret_cast<Con_NXPrintf>(Sigs::Con_NXPrintf.GetPointer());
+		//static auto original = reinterpret_cast<Con_NXPrintf>(Sigs::Con_NXPrintf.GetPointer());
+		static auto original = reinterpret_cast<Con_NXPrintf>(RelToAbs(reinterpret_cast<uintptr_t>(sigscan_module("engine.so", "8B 10 B8 01 00 00 00 E8")), 0x8, 0xC));
 
 		con_nprint_t np;
 		np.time_to_live	    = 1.0;

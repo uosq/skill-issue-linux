@@ -265,28 +265,43 @@ void CBaseEntity::UpdateVisibility()
 
 void CBaseEntity::SetAbsOrigin(const Vec3& absOrigin)
 {
-	/*
-	xref: C_BaseAnimating::BecomeRagdollOnClient failed. pRagdoll:%p bInitBoneArrays:%d bInitAsClient:%d\n
+/*
+To get CBaseEntity::SetAbsOrigin do this:
+search this xref: effects/christmas_bulb.vmt
+you'll find CreateHolidayLight
+the only function that uses pTemp and isn't a vtable access is it
 
-	FUN_01629990(param_1,1);
-	  (**(code **)(*param_1 + 0x58))(param_1);
-====>  		plVar3 = (long *)CreateRagdollCopy(param_1);
+void CreateHolidayLight(long holidayLight)
 
-	go inside C_BaseAnimating::CreateRagdollCopy
-
-		uVar5 = (**(code **)(*DAT_02ee4820 + 0x20))(DAT_02ee4820,lVar7);
-		cVar1 = (**(code **)(*plVar4 + 1000))(plVar4,uVar5,7);
-		if (cVar1 == '\0') {
-		(**(code **)(*plVar4 + 0x50))(plVar4);
-		return (long *)0x0;
+{
+		undefined4 uVar1;
+		undefined4 *puVar2;
+		int iVar3;
+		long *plVar4;
+		long lVar5;
+		long pTemp;
+		undefined8 local_48;
+		undefined4 local_40;
+		
+		plVar4 = (long *)RopeManager();
+		iVar3 = (**(code **)(*plVar4 + 0x40))(plVar4);
+		if (iVar3 == 0) {
+		lVar5 = (**(code **)(*engine + 0x68))(engine,"effects/christmas_bulb.vmt");
 		}
-		FUN_0162a770(this,plVar4);
-		uVar6 = (**(code **)(*this + 0x58))(this);
-======>			SetAbsOrigin(plVar4,uVar6);
-		uVar6 = (**(code **)(*this + 0x60))(this);
-======>			SetAbsAngles(plVar4,uVar6);
-		FUN_01796c50(plVar4,this);
-	*/
+		else {
+		lVar5 = (**(code **)(*engine + 0x68))(engine,"effects/mtp_fluff.vmt",0);
+		}
+		if (lVar5 != 0) {
+		pTemp = (**(code **)(*(long *)PTR_DAT_02fb7c20 + 0x40))
+				(PTR_DAT_02fb7c20,*(undefined4 *)(holidayLight + 0xc),
+				*(undefined4 *)(holidayLight + 0x10));
+		if (pTemp != 0) {
+======>		CBaseEntity::SetAbsOrigin(pTemp,holidayLight);
+		}
+		if (iVar3 == 0) {
+		RandomFloat();
+		}
+*/
 
 	using SetAbsOriginFn = void(*)(void* self, const Vec3& absOrigin);
 	static SetAbsOriginFn original = (SetAbsOriginFn)Sigs::CBaseEntity_SetAbsOrigin.GetPointer();
@@ -295,8 +310,22 @@ void CBaseEntity::SetAbsOrigin(const Vec3& absOrigin)
 
 void CBaseEntity::SetAbsAngles(const Vec3& absAngle)
 {
-	// to know how to get this, look at SetAbsOrigin above ^
+/*
+		You can get SetAbsOrigin from this one too!
+		Search the xref: ClientProjectile: No model %d!\n
+		You'll find CTempEnts::ClientProjectile()
+		They are the last functions to be called
 
+		*(undefined4 *)(lVar1 + 0xcd8) = param_4[1];
+		*(undefined4 *)(lVar1 + 0xcdc) = param_4[2];
+		FUN_020eadf0(param_3,local_44);
+======>		CBaseEntity::SetAbsAngles(lVar1,local_44);
+======>		CBaseEntity::SetAbsOrigin(lVar1,param_2);
+		}
+		}
+		return 0;
+		}
+*/
 	using SetAbsAnglesFn = void(*)(void* self, const Vec3& absAngle);
 	static SetAbsAnglesFn original = (SetAbsAnglesFn)Sigs::CBaseEntity_SetAbsAngles.GetPointer();
 	original((void*)this, absAngle);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -8,19 +9,20 @@
 class Sig
 {
       public:
-	Sig(const std::string &name, const std::string &dll, const std::string &pattern)
+	Sig(const std::string &name, const std::string &dll, const std::string &pattern, const int32_t offset = 0)
 	{
 		this->name    = name;
 		this->dll     = dll;
 		this->pattern = pattern;
 		this->ptr     = nullptr;
+		this->offset  = offset;
 
 		GetRegistry().emplace_back(this);
 	}
 
 	bool Init()
 	{
-		ptr = sigscan_module(dll.c_str(), pattern.c_str());
+		ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(sigscan_module(dll.c_str(), pattern.c_str())) + offset);
 		return ptr != nullptr;
 	}
 
@@ -54,6 +56,7 @@ class Sig
 	std::string dll	    = "";
 	std::string pattern = "";
 	std::string name    = "";
+	int32_t offset	    = 0;
 	void *ptr	    = nullptr;
 };
 
@@ -61,6 +64,12 @@ class Sig
 	namespace Sigs                                                                                                 \
 	{                                                                                                              \
 		inline Sig name{#name, dll, pattern};                                                                  \
+	}
+
+#define ADD_SIG_OFF(name, dll, pattern, offset) \
+	namespace Sigs \
+	{ \
+		inline Sig name{#name, dll, pattern, offset}; \
 	}
 
 bool Sigs_InitAll();

@@ -3,7 +3,6 @@
 #include "../features/backtrack/backtrack.h"
 #include "../features/entitylist/entitylist.h"
 #include "../features/spectators/spectators.h"
-#include "../features/scriptmanager/scriptmanager.h"
 #include "../features/esp/esp.h"
 #include "../features/spyalert/spyalert.h"
 #include "../features/playerlist/playerlist.h"
@@ -32,8 +31,6 @@ INIT_VTABLE_HOOK(FrameStageNotify, void, (CHLClient* rdi, int stage), interfaces
 	}
 
 	original_FrameStageNotify(rdi, stage);
-
-	features::scriptmanager.CallHooks("FrameStageNotify", stage);
 
 	switch (stage)
 	{

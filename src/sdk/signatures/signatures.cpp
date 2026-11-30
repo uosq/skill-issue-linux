@@ -10,7 +10,7 @@ bool Sigs_InitAll()
 		if (!sig || !sig->Init())
 		{
 			result = false;
-			interfaces::Cvar->ConsolePrintf("Error: signature %s is null!", sig->GetName().c_str());
+			interfaces::Cvar->ConsolePrintf("Error: signature %s is null!\n", sig->GetName().c_str());
 			break;
 		}
 	}

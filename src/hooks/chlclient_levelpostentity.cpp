@@ -4,7 +4,6 @@
 #include "../features/chams/chams.h"
 #include "../features/esp/esp.h"
 
-#include "../features/scriptmanager/scriptmanager.h"
 #include "../features/hookmanager/hookmanager.hpp"
 
 using LevelInitPostEntityFn = void (*)(CHLClient *thisptr);
@@ -18,6 +17,4 @@ INIT_VTABLE_HOOK(LevelInitPostEntity, void, (CHLClient* rdi), interfaces::Client
 	features::spectators.OnLevelInitPostEntity();
 	features::chams.OnLevelPostEntity();
 	features::esp.OnlevelInitPostEntity();
-
-	features::scriptmanager.CallHooks("LevelInitPostEntity");
 }

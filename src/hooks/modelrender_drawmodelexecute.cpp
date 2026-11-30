@@ -5,8 +5,6 @@
 #include "../features/chams/chams.h"
 #include "../features/glow/glow.h"
 
-#include "../features/scriptmanager/scriptmanager.h"
-#include "../features/scriptmanager/classes/drawmodelcontext.h"
 #include "../features/hookmanager/hookmanager.hpp"
 
 using DrawModelExecuteFn = void(*)(IVModelRender *thisptr,
@@ -20,27 +18,6 @@ INIT_VTABLE_HOOK(DrawModelExecute, void, (IVModelRender* thisptr, const DrawMode
 	if (interfaces::Engine->IsTakingScreenshot())
 		return original_DrawModelExecute(thisptr, state, pInfo, pCustomBoneToWorld);
 
-	{
-		DrawModelState_t ctx_state = state;
-		ModelRenderInfo_t ctx_info = pInfo;
-
-		DrawModelContext ctx
-		{
-			pInfo.entity_index,
-			features::backtrack.IsDrawing(),
-			features::glow.IsRunning(),
-			features::glow.IsRunning(),
-
-			thisptr, ctx_state, ctx_info, pCustomBoneToWorld,
-
-			true
-		};
-
-		features::scriptmanager.CallHooks("DrawModel", ctx);
-
-		ctx.valid = false;
-	}
-
 	if (features::backtrack.IsDrawing())
 		return original_DrawModelExecute(thisptr, state, pInfo, features::backtrack.GetDrawingRecord()->m_Bones);
 
@@ -51,8 +28,6 @@ INIT_VTABLE_HOOK(DrawModelExecute, void, (IVModelRender* thisptr, const DrawMode
 		interfaces::RenderView->SetBlend(1.0f);
 		interfaces::ModelRender->ForcedMaterialOverride(nullptr);
 	}
-
-	features::scriptmanager.CallHooks("DrawModel");
 
 	if (features::chams.IsDrawing() || features::glow.IsRunning())
 		return original_DrawModelExecute(thisptr, state, pInfo, pCustomBoneToWorld);

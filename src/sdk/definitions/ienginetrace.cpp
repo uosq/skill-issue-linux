@@ -166,19 +166,3 @@ TraceType_t CTraceFilterWorldAndPropsOnly::GetTraceType() const
 {
 	return TRACE_EVERYTHING_FILTER_PROPS;
 }
-
-TraceType_t CTraceFilterLua::GetTraceType() const
-{
-	return TRACE_EVERYTHING;
-}
-
-bool CTraceFilterLua::ShouldHitEntity(IHandleEntity *pServerEntity, int nContentsMask)
-{
-	if (pServerEntity == nullptr)
-		return false;
-
-	if (callback.valid())
-		return callback(static_cast<CBaseEntity*>(pServerEntity), nContentsMask);
-
-	return true;
-}

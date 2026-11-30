@@ -15,7 +15,6 @@
 #include "../playerlist/playerlist.h"
 #include "../radar/radar.h"
 #include "../warp/warp.h"
-#include "../scriptmanager/scriptmanager.h"
 #include "../esp/esp_utils.h"
 
 extern const unsigned int Arial_compressed_size;
@@ -25,7 +24,6 @@ extern void DrawAimbotTab();
 extern void DrawESPTab();
 extern void DrawMiscTab();
 extern void DrawTriggerTab();
-extern void DrawCodeTab();
 extern void DrawNetvarsTab();
 extern void DrawRadarTab();
 extern void DrawConfigTab();
@@ -424,16 +422,6 @@ void CGui::render_main_window_content()
 					ImGui::EndTabItem();
 				}
 
-				if (ImGui::BeginTabItem("LUA"))
-				{
-					if (ImGui::BeginChild("MainTabContent"))
-					{
-						DrawCodeTab();
-					}
-					ImGui::EndChild();
-					ImGui::EndTabItem();
-				}
-
 				if (ImGui::BeginTabItem("NETVARS"))
 				{
 					if (ImGui::BeginChild("MainTabContent"))
@@ -498,8 +486,6 @@ void CGui::render_windows()
 		return;
 
 	begin_main_window();
-
-	features::scriptmanager.CallHooks("ImGui");
 
 	features::warp.RunWindow();
 	features::radar.Run();

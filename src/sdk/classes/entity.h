@@ -15,8 +15,8 @@
 
 #include "../signatures/signatures.h"
 
-ADD_SIG(CBaseEntity_SetAbsOrigin, "client.so", "55 48 89 E5 41 55 41 54 49 89 F4 53 48 89 FB 48 83 EC 08 E8 ? ? ? ? F3 0F 10 83 28 03 00 00")
-ADD_SIG(CBaseEntity_SetAbsAngles, "client.so", "55 48 89 E5 41 57 41 56 41 55 41 54 49 89 F4 53 48 89 FB 48 83 EC 68 E8")
+ADD_SIG_OFF(CBaseEntity_SetAbsOrigin, "client.so", "F3 0F 10 83 28 03 00 00", -18)
+ADD_SIG_OFF(CBaseEntity_SetAbsAngles, "client.so", "F3 0F 10 83 34 03 00 00 41 0F 2E 04 24", -0x1C)
 
 #define MULTIPLAYER_BACKUP 90
 

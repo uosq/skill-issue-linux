@@ -74,9 +74,9 @@ template <typename T> bool GetInterface(T *&out, CreateInterfaceFn factory, cons
 }
 
 template <typename T>
-static bool GetGlobalInterface(T*& out, const char* module_name, const char* signature, const char* interface_name, bool is_mov_instruction = false)
+static bool GetGlobalInterface(T*& out, const char* module_name, const char* signature, const char* interface_name, bool is_mov_instruction = false, uint32_t offset = 0x0)
 {
-	uintptr_t sig_address = reinterpret_cast<uintptr_t>(sigscan_module(module_name, signature));
+	uintptr_t sig_address = reinterpret_cast<uintptr_t>(sigscan_module(module_name, signature)) + offset;
 	if (!sig_address)
 	{
 		std::fprintf(stderr, "[!] Skill Issue Error: Signature for '%s' not found in %s!\n", interface_name, module_name);
@@ -234,7 +234,7 @@ bool init_global_interfaces()
 	if (!GetGlobalInterface(interfaces::GlobalVars, "client.so", "4C 8D 15 ? ? ? ? 49 8B 02", "GlobalVars"))
 		return false;
 
-	AttributeHookValue = reinterpret_cast<AttributeHookValueFn>(sigscan_module("client.so", "55 31 C0 48 89 E5 41 57 41 56 41 55 49 89 F5 41 54 49 89 FC 53 89 CB"));
+	AttributeHookValue = reinterpret_cast<AttributeHookValueFn>(reinterpret_cast<std::uintptr_t>(sigscan_module("client.so", "F3 0F 11 45 AC 48 89 55 98")) - 0x1E);
 	if (!AttributeHookValue)
 	{
 		std::fprintf(stderr, "[!] Skill Issue Error: Failed to find AttributeHookValue signature!\n");
@@ -244,8 +244,18 @@ bool init_global_interfaces()
 	if (!GetGlobalInterface(interfaces::CInput, "client.so", "48 8D 05 ? ? ? ? 48 8B 38 48 8B 07 FF 90 ? ? ? ? 48 8D 15 ? ? ? ? 84 C0", "CInput"))
 		return false;
 
-	if (!GetGlobalInterface(interfaces::ClientState, "engine.so", "48 8D 05 ? ? ? ? 4C 8B 40", "ClientState", true))
-		return false;
+	{
+		const auto pSig = reinterpret_cast<std::uintptr_t>(sigscan_module("engine.so", "BE 0C 00 00 00 48 89 C7")) - 22;
+
+		if ( !pSig )
+		{
+			fprintf(stderr, "g_pClientState is null!");
+			return false;
+		}
+
+		const auto pResolved = RelToAbs(pSig, 3, 7);
+		interfaces::ClientState = reinterpret_cast<CClientState*>(pResolved);
+	}
 
 	/*
 	xref:	HL2_KILL_ODESSAGUNSHIP

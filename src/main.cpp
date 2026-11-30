@@ -9,7 +9,6 @@
 #include "features/network/network.h"
 #include "features/playerlist/playerlist.h"
 #include "features/radar/radar.h"
-#include "features/scriptmanager/scriptmanager.h"
 #include "features/ticks/ticks.h"
 #include "features/visuals/viewmodel_aim/viewmodel_aim.h"
 #include "features/visuals/viewmodel_interp/viewmodel_interp.h"
@@ -35,8 +34,6 @@ static void InitThread()
 		return;
 
 	Netvars::Setup();
-
-	features::scriptmanager.Init();
 
 	features::ticks.Init();
 	features::materials.Init();

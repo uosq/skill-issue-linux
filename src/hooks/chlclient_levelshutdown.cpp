@@ -8,7 +8,6 @@
 #include "../features/esp/esp.h"
 #include "../features/antiafk/antiafk.h"
 
-#include "../features/scriptmanager/scriptmanager.h"
 #include "../features/hookmanager/hookmanager.hpp"
 
 using LevelShutdownFn = void (*)(CHLClient* rdi);
@@ -24,8 +23,6 @@ INIT_VTABLE_HOOK(LevelShutdown, void, (CHLClient* rdi), interfaces::ClientDLL, 7
 	features::chams.OnLevelShutdown();
 	features::esp.OnLevelShutdown();
 	features::antiafk.OnLevelShutdown();
-
-	features::scriptmanager.CallHooks("LevelShutdown");
 
 	original_LevelShutdown(rdi);
 }

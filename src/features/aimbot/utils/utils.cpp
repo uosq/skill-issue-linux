@@ -2,7 +2,6 @@
 
 #define ARRAYSIZE(x) sizeof((x)) / sizeof((x[0]))
 
-#include "../../scriptmanager/scriptmanager.h"
 #include "../../visuals/customfov/customfov.h"
 
 #include "../aimbot.h"
@@ -273,5 +272,5 @@ CBaseEntity* AimbotUtils::LookingAtEntity(CTFPlayer* pLocal, const Vec3& viewAng
 
 void AimbotUtils::ShootCallback(CUserCmd* pCmd, CBaseEntity* pTarget)
 {
-	features::scriptmanager.CallHooks("AimbotShoot", pCmd, pTarget);
+	
 }

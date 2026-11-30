@@ -4,7 +4,6 @@
 #include "../features/visuals/norecoil/norecoil.h"
 #include "../features/visuals/thirdperson/thirdperson.h"
 
-#include "../features/scriptmanager/scriptmanager.h"
 #include "../features/visuals/customfov/customfov.h"
 #include "../features/hookmanager/hookmanager.hpp"
 
@@ -16,8 +15,6 @@ INIT_VTABLE_HOOK(OverrideView, void, (IClientMode* rdi, CViewSetup* pView), inte
 
 	if (pView == nullptr)
 		return;
-
-	features::scriptmanager.CallHooks("OverrideView", pView);
 
 	if (CTFPlayer *pLocal = features::entities.GetLocal(); pLocal != nullptr)
 	{
