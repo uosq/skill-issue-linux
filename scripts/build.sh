@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
 
-cd ..
-
-premake5 gmake
+premake5 gmake2
 make config=release
