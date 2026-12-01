@@ -6,7 +6,6 @@
 #include "features/chams/chams.h"
 #include "features/glow/glow.h"
 #include "features/hookmanager/hookmanager.hpp"
-#include "features/network/network.h"
 #include "features/playerlist/playerlist.h"
 #include "features/radar/radar.h"
 #include "features/ticks/ticks.h"
@@ -25,10 +24,6 @@ static void InitThread()
 
 		std::this_thread::sleep_for(std::chrono::milliseconds(200));
 	}
-
-	// we're fucked
-	if (!features::network.init())
-		return;
 
 	if (!Sigs_InitAll())
 		return;

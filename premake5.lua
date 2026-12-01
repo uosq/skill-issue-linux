@@ -35,7 +35,7 @@ project "SkillIssue"
 	kind "SharedLib"
 	language "C++"
 	cppdialect "C++17"
-	links { "ThirdPartyC", "ThirdPartyCpp", "SDL2", "vulkan", "curl", "dl", "m" }
+	links { "ThirdPartyC", "ThirdPartyCpp", "SDL2", "vulkan", "dl", "m" }
 	files { "src/features/**.cpp", "src/hooks/*.cpp", "src/sdk/**.cpp", "src/main.cpp" }
 
 	filter "configurations:Debug"
