@@ -12,7 +12,6 @@ INIT_VTABLE_HOOK(LevelInitPostEntity, void, (CHLClient* rdi), interfaces::Client
 {
 	original_LevelInitPostEntity(rdi);
 
-	features::entities.Reserve();
 	features::viewmodel_aim.ResetStopTime();
 	features::spectators.OnLevelInitPostEntity();
 	features::chams.OnLevelPostEntity();

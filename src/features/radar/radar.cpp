@@ -77,7 +77,7 @@ void Radar::DrawContents()
 	draw->AddLine({center.x, pos.y}, {center.x, pos.y + size}, IM_COL32(255, 255, 255, 40));
 	draw->AddLine({pos.x, center.y}, {pos.x + size, center.y}, IM_COL32(255, 255, 255, 40));
 
-	if (features::entities.GetPlayerResources() == nullptr)
+	if (*CEntities::pPlayerResource == nullptr)
 		return;
 
 	if (!interfaces::Engine->IsInGame() || !interfaces::Engine->IsConnected())
@@ -94,30 +94,35 @@ void Radar::DrawContents()
 
 	int iconSize = config::radar::icon_size.Get();
 
-	for (const auto &entry : features::entities.GetEntities())
+	int nPlayerCount = 0;
+	auto players = CEntities::GetPlayers(&nPlayerCount);
+
+	for (int i = 0; i < nPlayerCount; i++)
 	{
-		if (entry.ptr == nullptr)
+		CBaseEntity* entry = players[i];
+
+		if (entry == nullptr)
 			continue;
 
 		// invalid entity
-		if (entry.ptr->GetIndex() == -1)
+		if (entry->GetIndex() == -1)
 			continue;
 
-		if (entry.ptr == features::entities.GetLocal())
+		if (entry == CEntities::pLocalPlayer)
 			continue;
 
-		if (entry.flags & EntityFlags::IsBuilding && !config::radar::buildings.Get())
+		if (entry->IsBuilding() && !config::radar::buildings.Get())
 			continue;
 
-		if (entry.flags & EntityFlags::IsPlayer &&
-		    (!config::radar::players.Get() || !static_cast<CTFPlayer *>(entry.ptr)->IsAlive()))
+		if (entry->IsPlayer() &&
+		    (!config::radar::players.Get() || !static_cast<CTFPlayer *>(entry)->IsAlive()))
 			continue;
 
-		if (entry.flags & EntityFlags::IsProjectile && !config::radar::projectiles.Get())
-			continue;
+		//if (entry.flags & EntityFlags::IsProjectile && !config::radar::projectiles.Get())
+			//continue;
 
-		Vec2 p	    = WorldToRadar(localPos, entry.ptr->GetAbsOrigin(), viewYaw);
-		Color color = ESP_Utils::GetEntityColor(entry.ptr);
+		Vec2 p	    = WorldToRadar(localPos, entry->GetAbsOrigin(), viewYaw);
+		Color color = ESP_Utils::GetEntityColor(entry);
 
 		draw->AddCircleFilled({center.x + p.x, center.y - p.y}, iconSize,
 				      IM_COL32(color.r(), color.g(), color.b(), color.a()));

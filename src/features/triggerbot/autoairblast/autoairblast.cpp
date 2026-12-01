@@ -27,6 +27,7 @@ void LegitAirblast(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd)
 	Math::AngleVectors(viewAngles, &viewForward);
 	viewForward.Normalize();
 
+	#if 0
 	for (auto &entry : features::entities.GetEntities())
 	{
 		if (!(entry.flags & EntityFlags::IsProjectile))
@@ -44,6 +45,7 @@ void LegitAirblast(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd)
 		pCmd->buttons |= IN_ATTACK2;
 		return;
 	}
+	#endif
 }
 
 void RageAirblast(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, bool *pSendPacket)
@@ -56,6 +58,7 @@ void RageAirblast(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, boo
 
 	Vector shootPos = pLocal->GetCenter();
 
+	#if 0
 	for (auto &entry : features::entities.GetEntities())
 	{
 		if (!(entry.flags & EntityFlags::IsProjectile))
@@ -77,6 +80,7 @@ void RageAirblast(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, boo
 		pCmd->buttons |= IN_ATTACK2;
 		return;
 	}
+	#endif
 }
 
 void AutoAirblast::Run(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, bool *pSendPacket)

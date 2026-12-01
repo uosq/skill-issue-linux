@@ -112,13 +112,14 @@ void LegitBackstab(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd)
 	Vector localCenter     = pLocal->GetCenter();
 	Vector localViewAngles = pCmd->viewangles;
 
-	for (const auto &entry : features::entities.GetEnemies())
-	{
-		if ((entry.flags & (EntityFlags::IsAlive | EntityFlags::IsPlayer)) == 0)
-			continue;
+	int nPlayerCount = 0;
+	auto players = CEntities::GetEnemies(&nPlayerCount);
 
-		CTFPlayer *pPlayer = static_cast<CTFPlayer *>(entry.ptr);
-		if (pPlayer == nullptr)
+	for (int i = 0; i < nPlayerCount; i++)
+	{
+		CTFPlayer* pPlayer = reinterpret_cast<CTFPlayer*>(players);
+
+		if (!pPlayer || !pPlayer->IsPlayer() || pPlayer->IsDormant() || !pPlayer->IsPlayerAlive())
 			continue;
 
 		if (!AimbotUtils::IsValidEntity(pPlayer))
@@ -163,13 +164,14 @@ void RageBackstab(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, boo
 {
 	Vector localCenter = pLocal->GetCenter();
 
-	for (const auto &entry : features::entities.GetEnemies())
-	{
-		if ((entry.flags & (EntityFlags::IsAlive | EntityFlags::IsPlayer)) == 0)
-			continue;
+	int nPlayerCount = 0;
+	auto players = CEntities::GetEnemies(&nPlayerCount);
 
-		CTFPlayer *pPlayer = static_cast<CTFPlayer *>(entry.ptr);
-		if (pPlayer == nullptr)
+	for (int i = 0; i < nPlayerCount; i++)
+	{
+		CTFPlayer* pPlayer = reinterpret_cast<CTFPlayer*>(players);
+
+		if (!pPlayer || !pPlayer->IsPlayer() || pPlayer->IsDormant() || !pPlayer->IsPlayerAlive())
 			continue;
 
 		if (!AimbotUtils::IsValidEntity(pPlayer))

@@ -125,7 +125,7 @@ namespace AimbotUtils
 	float GetFovScaled(float flFov)
 	{
 		// won't check for null as we SHOULD be calling this only when a localplayer exists
-		float cameraFOV		    = features::customfov.GetTargetFov(features::entities.GetLocal());
+		float cameraFOV		    = features::customfov.GetTargetFov(CEntities::pLocalPlayer);
 
 		float radAimbotHalf	    = DEG2RAD(flFov / 2.0f);
 		float radPlayerHalf	    = DEG2RAD(cameraFOV / 2.0f);
@@ -141,26 +141,31 @@ namespace AimbotUtils
 		return GetFovScaled(config::aimbot::fov.Get());
 	}
 
-	std::vector<EntityListEntry> GetTargets(const bool &bCanHitTeammates, int localTeam)
+	std::vector<CBaseEntity*> GetTargets(const bool &bCanHitTeammates, int localTeam)
 	{
-		std::vector<EntityListEntry> vecEntities;
+		std::vector<CBaseEntity*> vecEntities;
 
-		for (const auto &entry : features::entities.GetEntities())
+		int nPlayerCount = 0;
+		CTFPlayer** vecPlayers = CEntities::GetPlayers(&nPlayerCount);
+
+		for (int i = 0; i < nPlayerCount; i++)
 		{
-			if (entry.ptr == features::entities.GetLocal())
+			CTFPlayer* pPlayer = vecPlayers[i];
+
+			if (pPlayer == CEntities::pLocalPlayer)
 				continue;
 		
-			if (!(entry.flags & EntityFlags::IsAlive))
-				continue;
-			
-			if (entry.ptr == nullptr)
+			if (pPlayer == nullptr)
 				continue;
 
-			if (!IsValidEntity(entry.ptr))
+			if (!pPlayer->IsPlayerAlive())
+				continue;
+
+			if (!IsValidEntity(pPlayer))
 				continue;
 
 			TeamMode teamMode = static_cast<TeamMode>(config::aimbot::team_selected.Get());
-			int teamNum	  = entry.ptr->m_iTeamNum();
+			int teamNum = pPlayer->m_iTeamNum();
 
 			if (!bCanHitTeammates || teamMode == TeamMode::ONLYENEMY)
 			{
@@ -174,7 +179,7 @@ namespace AimbotUtils
 					continue;
 			}
 
-			vecEntities.emplace_back(entry);
+			vecEntities.emplace_back(pPlayer);
 		}
 
 		return vecEntities;

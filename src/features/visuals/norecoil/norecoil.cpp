@@ -2,6 +2,7 @@
 
 #include "../../entitylist/entitylist.h"
 #include "../../spectators/spectators.h"
+#include "../../../sdk/helpers/localplayer/localplayer.h"
 
 float NoRecoil::GetScale()
 {
@@ -56,7 +57,7 @@ void NoRecoil::RunCalcViewModelView(Vector &angle)
 	if (!config::norecoil::enabled.Get())
 		return;
 
-	CTFPlayer* pLocal = features::entities.GetLocal();
+	CTFPlayer* pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return;
 

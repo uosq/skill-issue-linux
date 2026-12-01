@@ -146,9 +146,9 @@ std::vector<PotentialTarget> CAimbotProjectile::GetBestTargets(CTFPlayer *pLocal
 
 	bool bNoFovLimit = config::aimbot::fov.Get() >= 180.0f;
 
-	for (const auto &targetEntry : vTargets)
+	for (auto* pPlayer : vTargets)
 	{
-		Vector vecCenter = targetEntry.ptr->GetCenter();
+		Vector vecCenter = pPlayer->GetCenter();
 		Vector vecDir	 = (vecLocalCenter - vecCenter);
 
 		float flDistance = vecDir.Normalize();
@@ -163,7 +163,7 @@ std::vector<PotentialTarget> CAimbotProjectile::GetBestTargets(CTFPlayer *pLocal
 		if (!bNoFovLimit && flFov > flMaxFov)
 			continue;
 
-		vPotentialTargets.emplace_back(PotentialTarget{vecDir, vecCenter, flDistance, flFov, targetEntry.ptr});
+		vPotentialTargets.emplace_back(PotentialTarget{vecDir, vecCenter, flDistance, flFov, pPlayer});
 	}
 
 	if (vPotentialTargets.empty())
@@ -289,7 +289,7 @@ void CAimbotProjectile::RunMain(CTFPlayer *pLocal, CTFWeaponBase *pWeapon)
 			m_vecAimPos                 = vecAimPos;
 			m_vecPath                   = vPath;
 			m_flTimeToTarget	    = flTime;
-			features::entities.SetAimbotTarget(target.entity);
+			CEntities::pAimbotTarget = target.entity;
 			return;
 		}
 		else
@@ -319,7 +319,7 @@ void CAimbotProjectile::RunMain(CTFPlayer *pLocal, CTFWeaponBase *pWeapon)
 			m_vecAimAngle               = vecAngle;
 			m_vecAimPos                 = vecAimPos;
 			m_vecPath                   = vPath;
-			features::entities.SetAimbotTarget(target.entity);
+			CEntities::pAimbotTarget = target.entity;
 			return;
 		}
 	}
@@ -496,7 +496,7 @@ void CAimbotProjectile::RunIndicator(ImDrawList* pDraw)
 	if (config::aimbot::draw_predicted_player_indicator.Get() == static_cast<int>(AimbotIndicatorStyle::NONE))
 		return ResetIndicator();
 
-	CTFPlayer *pLocal = features::entities.GetLocal();
+	CTFPlayer *pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return ResetIndicator();
 

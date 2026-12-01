@@ -9,10 +9,12 @@
 #include "../../../sdk/definitions/ctracefilters.h"
 #include "../../../sdk/definitions/cgametrace.h"
 
+#include "../../../sdk/helpers/engine/engine.h"
+
 constexpr int MAX_STICKIES = 14; // Scottish Resistance
 
 using sticky_list = std::array<CTFGrenadePipebombProjectile*, MAX_STICKIES>;
-using entity_list = std::vector<EntityListEntry>;
+using entity_list = std::vector<CBaseEntity*>;
 
 static sticky_list get_stickies(const entity_list& entities, CTFWeaponBase* weapon)
 {
@@ -21,21 +23,21 @@ static sticky_list get_stickies(const entity_list& entities, CTFWeaponBase* weap
 	int count = 0;
 	const int weapon_index = weapon->entindex();
 
-	for (auto& entity : entities)
+	for (auto entity : entities)
 	{
-		if (!entity.ptr)
+		if (!entity)
 			continue;
 
-		if (!(entity.flags & EntityFlags::IsProjectile))
+		if (!entity->IsProjectile())
 			continue;
 
-		if (entity.ptr->GetClassID() != ETFClassID::CTFGrenadePipebombProjectile)
+		if (entity->GetClassID() != ETFClassID::CTFGrenadePipebombProjectile)
 			continue;
 
-		if (entity.flags & EntityFlags::IsEnemy)
+		if (entity->IsEnemy())
 			continue;
 
-		auto* proj = reinterpret_cast<CTFGrenadePipebombProjectile*>(entity.ptr);
+		auto* proj = reinterpret_cast<CTFGrenadePipebombProjectile*>(entity);
 		auto launcher = proj->m_hLauncher().Get();
 
 		if (!launcher || launcher->GetIndex() != weapon_index)
@@ -117,6 +119,7 @@ void AutoDetonate::Run(CUserCmd* cmd, CTFPlayer* local)
 	if (!pipebomb || pipebomb->m_iPipebombCount() <= 0)
 		return;
 
+	#if 0
 	const auto& entities = features::entities.GetEntities();
 	auto stickies = get_stickies(entities, pipebomb);
 
@@ -130,4 +133,5 @@ void AutoDetonate::Run(CUserCmd* cmd, CTFPlayer* local)
 	const int local_team = local->m_iTeamNum();
 
 	run_stickybomb_launcher(cmd, local, pipebomb, local_team, stickies);
+	#endif
 }

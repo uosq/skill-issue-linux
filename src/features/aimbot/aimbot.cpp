@@ -15,7 +15,7 @@ static void DrawFOVIndicator(ImDrawList* pDraw)
 		return;
 
 	float aimFov = DEG2RAD(AimbotUtils::GetAimbotFovScaled());
-	float camFov = DEG2RAD(features::customfov.GetTargetFov(features::entities.GetLocal()) * 0.5f);
+	float camFov = DEG2RAD(features::customfov.GetTargetFov(CEntities::pLocalPlayer) * 0.5f);
 
 	int w, h;
 	helper::draw::GetScreenSize(w, h);

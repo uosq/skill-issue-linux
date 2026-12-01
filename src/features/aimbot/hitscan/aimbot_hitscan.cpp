@@ -218,9 +218,8 @@ bool AimbotHitscan::FindBestTarget(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CU
 	bool bNoFovLimit = config::aimbot::fov.Get() >= 180.0f;
 	bool bCanHitTeammates = pWeapon->CanHitTeammates();
 
-	for (EntityListEntry entry : AimbotUtils::GetTargets(bCanHitTeammates, localTeam))
+	for (CBaseEntity* entity : AimbotUtils::GetTargets(bCanHitTeammates, localTeam))
 	{
-		CBaseEntity *entity = entry.ptr;
 		AimbotTarget potentialTarget {};
 
 		if (entity->IsPlayer())
@@ -336,7 +335,7 @@ static void ApplyAim(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, 
 		break;
 	}
 
-	features::entities.SetAimbotTarget(target.entity);
+	CEntities::pAimbotTarget = target.entity;
 
 	bool shooting = helper::localplayer::IsAttacking(pLocal, pWeapon, pCmd);
 
@@ -344,8 +343,6 @@ static void ApplyAim(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, 
 	{
 		if (target.useBacktrack)
 			pCmd->tick_count = TIME_TO_TICKS(target.simTime + features::backtrack.GetInterp());
-
-		AimbotUtils::ShootCallback(pCmd, target.entity);
 	}
 }
 

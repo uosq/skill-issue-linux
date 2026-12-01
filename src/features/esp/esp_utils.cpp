@@ -6,7 +6,7 @@
 
 Color ESP_Utils::GetEntityColor(CBaseEntity *entity)
 {
-	if (entity == features::entities.GetAimbotTarget())
+	if (entity == CEntities::pAimbotTarget)
 		return config::colors::aimbot_target.Get();
 
 	switch(entity->GetClassID())
@@ -54,7 +54,7 @@ bool ESP_Utils::IsValidPlayer(CTFPlayer *pLocal, CBaseEntity *entity)
 
 	CTFPlayer *player = static_cast<CTFPlayer *>(entity);
 
-	if (!player->IsAlive())
+	if (!player->IsPlayerAlive())
 		return false;
 
 	if (player->InCond(TF_COND_CLOAKED) && config::esp::ignore_cloaked.Get())
@@ -97,16 +97,16 @@ bool ESP_Utils::IsValidBuilding(CTFPlayer *pLocal, CBaseObject *entity)
 	return true;
 }
 
-bool ESP_Utils::IsValidEntity(CTFPlayer *pLocal, const EntityListEntry &entry)
+bool ESP_Utils::IsValidEntity(CTFPlayer *pLocal, CBaseEntity* entry)
 {
-	if (!entry.ptr)
+	if (!entry)
 		return false;
 
-	if (entry.flags & EntityFlags::IsPlayer)
-		return IsValidPlayer(pLocal, static_cast<CTFPlayer *>(entry.ptr));
+	if (entry->IsPlayer())
+		return IsValidPlayer(pLocal, static_cast<CTFPlayer *>(entry));
 
-	if (entry.flags & EntityFlags::IsBuilding)
-		return IsValidBuilding(pLocal, static_cast<CBaseObject *>(entry.ptr));
+	if (entry->IsBuilding())
+		return IsValidBuilding(pLocal, static_cast<CBaseObject *>(entry));
 
 	return false;
 }

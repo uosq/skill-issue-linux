@@ -1,39 +1,26 @@
 #pragma once
 
-#include <vector>
-#include "../../sdk/classes/cbaseobject.h"
-#include "../../sdk/classes/projectiles.h"
-#include "../../sdk/helpers/helper.h"
+#include "../../sdk/classes/player.h"
+#include "../../sdk/classes/weaponbase.h"
 
-#include "structs.h"
-#include "../feature.h"
-
-class EntityList
+class CEntities
 {
 public:
-	void Reserve(); // Call in LevelInitPostEntity
-	void Clear();
-	void Store(); // Call in FrameStageNotify -> FRAME_NET_UPDATE_END
+	static CTFPlayer* pLocalPlayer;
+	static CTFWeaponBase* pLocalWeapon;
+	static CBaseEntity* pAimbotTarget;
+	static CTFPlayerResource** pPlayerResource;
 
-	const std::vector<EntityListEntry>& GetEntities();
-	const std::vector<StaticEntity>& GetStaticEntities();
+public:
+	static void Update();
+	static void OnGameDisconnect();
 
-	CTFPlayer *GetLocal();
-	CTFPlayerResource *GetPlayerResources();
-	std::vector<EntityListEntry> GetTeammates();
-	std::vector<EntityListEntry> GetEnemies();
+	static CTFPlayer** GetPlayers(int* pCount);
+	static CTFPlayer** GetEnemies(int* pCount);
+	static CTFPlayer** GetTeammates(int* pCount);
 
-	CBaseEntity* GetAimbotTarget();
-	void SetAimbotTarget(CBaseEntity* pEntity = nullptr);
-
-private:
-	void StoreBaseAnimating(CBaseAnimating* pAnimating);
-
-	std::vector<EntityListEntry> s_vecEntities;
-	CTFPlayer* s_pLocalPlayer{nullptr};
-	CTFPlayerResource* s_pPlayerResource{nullptr};
-	CBaseEntity* s_pAimbotTarget{nullptr};
-	std::vector<StaticEntity> s_vecStaticEntities;
+public:
+	static void UpdatePlayerResource();
+	static void UpdateLocalPlayer();
+	static void UpdatePlayers();
 };
-
-DECLARE_FEATURE(EntityList, entities)

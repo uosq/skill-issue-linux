@@ -17,7 +17,7 @@ INIT_HOOK(BaseInterpolatePart1, int, (CBaseEntity *self, float *currentTime, Vec
 
 	if (features::warp.IsShifting() || features::warp.IsRecharging())
 	{
-		auto pLocal = features::entities.GetLocal();
+		auto pLocal = CEntities::pLocalPlayer;
 		if (pLocal && pLocal == self)
 			return INTERPOLATE_STOP;
 	}

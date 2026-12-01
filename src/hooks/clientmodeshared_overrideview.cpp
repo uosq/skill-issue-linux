@@ -16,7 +16,7 @@ INIT_VTABLE_HOOK(OverrideView, void, (IClientMode* rdi, CViewSetup* pView), inte
 	if (pView == nullptr)
 		return;
 
-	if (CTFPlayer *pLocal = features::entities.GetLocal(); pLocal != nullptr)
+	if (CTFPlayer *pLocal = CEntities::pLocalPlayer; pLocal != nullptr)
 	{
 		features::thirdperson.OverrideView(pLocal, pView);
 		features::norecoil.RunOverrideView(pLocal, pView);

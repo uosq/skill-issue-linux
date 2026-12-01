@@ -50,7 +50,7 @@ explained in the function implementation
 */
 ADD_SIG_OFF(CTFPlayer_GetEffectiveInvisibility, "client.so", "F3 0F 11 45 DC 48 8B 00", -29)
 
-bool CTFPlayer::IsAlive()
+bool CTFPlayer::IsPlayerAlive()
 {
 	return m_lifeState() == LIFE_ALIVE;
 }
@@ -271,9 +271,9 @@ uint32_t CTFPlayer::GetSteamID3()
 	return pi.friendsID;
 }
 
-int CTFPlayer::GetMaxHealth()
+int CTFPlayer::GetPlayerMaxHealth()
 {
-	CTFPlayerResource* pPR = features::entities.GetPlayerResources();
+	CTFPlayerResource* pPR = *CEntities::pPlayerResource;
 
 	if (pPR)
 	{
@@ -285,7 +285,7 @@ int CTFPlayer::GetMaxHealth()
 
 int CTFPlayer::GetMaxBuffedHealth()
 {
-	CTFPlayerResource* pPR = features::entities.GetPlayerResources();
+	CTFPlayerResource* pPR = *CEntities::pPlayerResource;
 
 	if (pPR)
 	{
@@ -297,7 +297,7 @@ int CTFPlayer::GetMaxBuffedHealth()
 
 float CTFPlayer::GetHealthFraction()
 {
-	const float frac = static_cast<float>(GetHealth())/static_cast<float>(GetMaxHealth());
+	const float frac = static_cast<float>(m_iHealth())/static_cast<float>(GetMaxHealth());
 	return std::clamp(frac, 0.0f, 1.0f);
 }
 
@@ -338,4 +338,9 @@ bool CTFPlayer::IsCritBoosted()
 	}
 
 	return false;
+}
+
+CTFWeaponBase* CTFPlayer::GetWeapon()
+{
+	return GetActiveWeapon().Get();
 }

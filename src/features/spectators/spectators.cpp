@@ -9,7 +9,7 @@ void Spectators::OnFrameStageNotify()
 {
 	Reset();
 
-	CTFPlayer* pLocal = features::entities.GetLocal();
+	CTFPlayer* pLocal = CEntities::pLocalPlayer;
 
 	bool bTempSpectated = false;
 	std::vector<CTFPlayer*> tempPlayerPointers;
@@ -53,18 +53,20 @@ void Spectators::Reset()
 
 bool Spectators::IsSpectated(CTFPlayer *pTarget, std::vector<CTFPlayer*> &out)
 {
-	for (const auto &entry : features::entities.GetEntities())
+	int nPlayerCount = 0;
+	auto players = CEntities::GetPlayers(&nPlayerCount);
+
+	for (int i = 0; i < nPlayerCount; i++)
 	{
-		if (entry.ptr == nullptr)
+		CTFPlayer* entry = players[i];
+
+		if (entry == nullptr)
 			continue;
 
-		if ((entry.flags & EntityFlags::IsAlive) != 0)
+		if (!entry->IsPlayer() || !entry->IsPlayerAlive())
 			continue;
 
-		if ((entry.flags & EntityFlags::IsPlayer) == 0)
-			continue;
-
-		CTFPlayer *pPlayer = static_cast<CTFPlayer *>(entry.ptr);
+		CTFPlayer *pPlayer = reinterpret_cast<CTFPlayer *>(entry);
 		int iObserverMode  = pPlayer->m_iObserverMode();
 
 		if (iObserverMode == OBS_MODE_NONE)
@@ -92,7 +94,7 @@ bool Spectators::IsLocalPlayerSpectated(int& amount)
 
 void Spectators::DrawList()
 {
-	if (!config::spectators::enabled.Get() || helper::engine::IsTakingScreenshot())
+	if (!config::spectators::enabled.Get() || interfaces::Engine->IsTakingScreenshot())
 		return;
 
 	ImGui::SetNextWindowSizeConstraints(ImVec2(150.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));

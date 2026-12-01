@@ -103,4 +103,9 @@ public:
 	bool ShouldCollide(int collisionGroup, int contentsMask);
 	float m_flModelScale();
 	void SetCollisionBounds(const Vec3& mins , const Vec3& maxs);
+
+	int GetHealth();
+	int GetMaxHealth();
+	bool IsAlive();
+	bool IsEnemy();
 };

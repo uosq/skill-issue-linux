@@ -11,7 +11,7 @@ INIT_VTABLE_HOOK(DoPostScreenSpaceEffects, bool, (IClientMode* rdi, CViewSetup* 
 	//Chams::Run();
 	features::glow.Run();
 
-	if (auto pLocal = features::entities.GetLocal(); pLocal != nullptr)
+	if (auto pLocal = CEntities::pLocalPlayer; pLocal != nullptr)
 		features::chams.OnDoPostScreenSpaceEffects(pLocal);
 
 	return original_DoPostScreenSpaceEffects(rdi, setup);

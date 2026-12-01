@@ -88,33 +88,30 @@ void Glow::DrawEntities()
 
 void Glow::GetEntities()
 {
-	CTFPlayer *pLocal = features::entities.GetLocal();
+	CTFPlayer *pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return;
 
-	for (const auto& entry : features::entities.GetEntities())
-	{
-		if (!ESP_Utils::IsValidEntity(pLocal, entry))
-			continue;
+	int nPlayerCount = 0;
+	auto players = CEntities::GetEnemies(&nPlayerCount);
 
-		CBaseEntity *entity = entry.ptr;
+	for (int i = 0; i < nPlayerCount; i++)
+	{
+		CBaseEntity* entity = players[i];
+
+		if (!ESP_Utils::IsValidEntity(pLocal, entity))
+			continue;
 
 		if (!entity->ShouldDraw())
 			continue;
 
-		if (entry.flags & EntityFlags::IsBuilding)
-		{
-			CBaseObject *building = static_cast<CBaseObject *>(entity);
-			if (building == nullptr)
-				continue;
-
-			if (building->m_iHealth() <= 0)
-				continue;
-		}
+		if (!entity->IsAlive())
+			continue;
 
 		glowEnts.emplace_back(entity);
 	}
 
+	#if 0
 	for (const auto& ent : features::entities.GetStaticEntities())
 	{
 		if (ent.entity == nullptr)
@@ -125,6 +122,7 @@ void Glow::GetEntities()
 
 		glowEnts.emplace_back(ent.entity);
 	}
+	#endif
 }
 
 // Call in DoPostScreenSpaceEffects

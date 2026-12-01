@@ -29,7 +29,7 @@ Before building, make sure your system meets the following requirements:
 You can compile the project using the provided `build.sh` script
 
 ```bash
-./build.sh
+./scripts/build.sh
 ```
 
 ## How To Attach

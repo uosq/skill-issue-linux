@@ -24,7 +24,7 @@ void SpyAlert::OnFrameStageNotify()
 
 	s_iSpyStatus = (int)SpyStatus::NONE;
 
-	CTFPlayer* pLocal = features::entities.GetLocal();
+	CTFPlayer* pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return;
 
@@ -34,27 +34,31 @@ void SpyAlert::OnFrameStageNotify()
 	Vec3 localViewAngles;
 	interfaces::Engine->GetViewAngles(localViewAngles);
 
-	for (const auto& entry : features::entities.GetEnemies())
+	int nPlayerCount = 0;
+	auto players = CEntities::GetEnemies(&nPlayerCount);
+
+	for (int i = 0; i < nPlayerCount; i++)
 	{
-		if (entry.ptr == nullptr)
+		CTFPlayer* pPlayer = players[i];
+
+		if (pPlayer == nullptr)
 			continue;
 
-		if (entry.ptr->IsDormant())
+		if (pPlayer->IsDormant())
 			continue;
 
-		if (!(entry.flags & (EntityFlags::IsPlayer | EntityFlags::IsAlive)))
+		if (!pPlayer->IsPlayer() || pPlayer->IsPlayerAlive())
 			continue;
 
-		CTFPlayer* pPlayer = static_cast<CTFPlayer*>(entry.ptr);
 		if (pPlayer->m_iClass() != ETFClass::TF_CLASS_SPY)
 			continue;
 
-		Vec3 origin = entry.ptr->GetAbsOrigin();
+		Vec3 origin = pPlayer->GetAbsOrigin();
 		float distance = localOrigin.DistTo(origin);
 		if (distance > 256.0f)
 			continue;
 
-		Vec3 targetCenter = entry.ptr->GetCenter();
+		Vec3 targetCenter = pPlayer->GetCenter();
 		Vec3 viewAngles = pPlayer->m_angEyeAngles();
 
 		if (!features::autobackstab.IsBehindAndFacingEntity(targetCenter, localCenter, viewAngles, localViewAngles))

@@ -169,22 +169,25 @@ void Backtrack::Store()
 	if (!config::backtrack::enabled.Get())
 		return;
 
-	CTFPlayer* pLocal = features::entities.GetLocal();
+	CTFPlayer* pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return;
 
 	int localTeam = pLocal->m_iTeamNum();
-	auto enemies = features::entities.GetEnemies();
+	int nEnemyCount = 0;
+	auto enemies = CEntities::GetEnemies(&nEnemyCount);
 
-	for (const auto& entry : enemies)
+	for (int i = 0; i < nEnemyCount; i++)
 	{
-		if (!IsValidPlayer(entry))
+		CTFPlayer* pPlayer = enemies[i];
+
+		if (!IsValidPlayer(pPlayer))
 			continue;
 
-		if (entry.ptr->IsBuilding())
+		if (pPlayer->IsBuilding())
 			continue;
 
-		auto* pEntity = reinterpret_cast<CTFPlayer*>(entry.ptr);
+		auto* pEntity = reinterpret_cast<CTFPlayer*>(pPlayer);
 
 		if (localTeam == pEntity->m_iTeamNum())
 			continue;
@@ -364,9 +367,9 @@ bool Backtrack::GetRecords(CTFPlayer *pEntity, std::vector<LagCompRecord> &out)
 	return true;
 }
 
-bool Backtrack::IsValidPlayer(const EntityListEntry &entry)
+bool Backtrack::IsValidPlayer(CTFPlayer* entry)
 {
-	return entry.ptr != nullptr && (entry.flags & (EntityFlags::IsPlayer | EntityFlags::IsEnemy | EntityFlags::IsAlive));
+	return entry && entry->IsPlayer() && entry->IsEnemy() && entry->IsPlayerAlive();
 }
 
 bool Backtrack::GetReal(CTFPlayer *pEntity, LagCompRecord &out)

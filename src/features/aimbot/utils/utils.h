@@ -35,7 +35,7 @@ namespace AimbotUtils
 	float GetFovScaled(float flFov);
 	float GetAimbotFovScaled();
 
-	std::vector<EntityListEntry> GetTargets(const bool &bCanHitTeammates, int localTeam);
+	std::vector<CBaseEntity*> GetTargets(const bool &bCanHitTeammates, int localTeam);
 
 	bool RebuildAnimationMatrix(CTFPlayer* pPlayer, const Vector& predictedOrigin, const Vector& predictedVelocity, float predictedTime, matrix3x4* outBones);
 

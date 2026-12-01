@@ -4,6 +4,7 @@
 #include "features/MaterialManager/materialmanager.h"
 #include "features/backtrack/backtrack.h"
 #include "features/chams/chams.h"
+#include "features/entitylist/entitylist.h"
 #include "features/glow/glow.h"
 #include "features/hookmanager/hookmanager.hpp"
 #include "features/playerlist/playerlist.h"
@@ -41,6 +42,9 @@ static void InitThread()
 	features::esp.Init();
 	features::glow.Init();
 	features::chams.Init();
+
+	// get g_TF_PR
+	CEntities::UpdatePlayerResource();
 
 	CHookManager::LoadAllHooks();
 }

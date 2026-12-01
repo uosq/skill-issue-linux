@@ -8,7 +8,7 @@ INIT_HOOK(Interpolate, bool, (void* self, float currentTime), "client.so", "55 4
 {
 	if (features::warp.IsShifting() || features::warp.IsRecharging())
 	{
-		auto pLocal = features::entities.GetLocal();
+		auto pLocal = CEntities::pLocalPlayer;
 
 		if (pLocal && pLocal == self)
 			return true;

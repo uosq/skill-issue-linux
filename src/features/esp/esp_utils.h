@@ -50,5 +50,5 @@ namespace ESP_Utils
 
 	bool IsValidPlayer(CTFPlayer *pLocal, CBaseEntity *entity);
 	bool IsValidBuilding(CTFPlayer *pLocal, CBaseObject *entity);
-	bool IsValidEntity(CTFPlayer *pLocal, const EntityListEntry &entry);
+	bool IsValidEntity(CTFPlayer *pLocal, CBaseEntity* entry);
 } // namespace ESP_Utils

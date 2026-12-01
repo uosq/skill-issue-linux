@@ -1,6 +1,11 @@
 #include "entity.h"
 
 #include "../definitions/icollideable.h"
+#include "ctfrobotdestruction_robot.h"
+#include "player.h"
+#include "cbaseobject.h"
+
+#include "../../features/entitylist/entitylist.h"
 
 bool CBaseEntity::IsWeapon()
 {
@@ -375,4 +380,75 @@ void CBaseEntity::SetCollisionBounds(const Vec3& mins, const Vec3& maxs)
 	static SetCollisionBoundsFn original = reinterpret_cast<SetCollisionBoundsFn>(sigscan_module("client.so", "55 48 89 E5 41 55 49 89 D5 41 54 49 89 FC 53 48 89 F3 48 83 EC 28 F3 0F 10 47 10"));
 
 	original(this->GetCollideable(), mins, maxs);
+}
+
+bool CBaseEntity::IsAlive()
+{
+	if ( IsDormant() )
+		return false;
+
+	if ( IsPlayer() )
+		return reinterpret_cast<CTFPlayer*>(this)->IsPlayerAlive();
+
+	if ( IsBuilding() )
+		return reinterpret_cast<CBaseObject*>(this)->m_iHealth() > 0;
+
+	if ( IsRobot() )
+		return reinterpret_cast<CTFRobotDestruction_Robot*>(this)->m_iHealth() > 0;
+
+	return false;
+}
+
+int CBaseEntity::GetHealth()
+{
+	if (IsPlayer())
+	{
+		return reinterpret_cast<CTFPlayer*>(this)->m_iHealth();
+	}
+
+	if (IsBuilding())
+	{
+		return reinterpret_cast<CBaseObject*>(this)->m_iHealth();
+	}
+
+	if (IsRobot())
+	{
+		return reinterpret_cast<CTFRobotDestruction_Robot*>(this)->m_iHealth();
+	}
+
+	return 0;
+}
+
+int CBaseEntity::GetMaxHealth()
+{
+	if (IsPlayer())
+	{
+		if (auto* resource = *CEntities::pPlayerResource; resource)
+		{
+			return resource->m_iMaxHealth(entindex());
+		}
+	}
+
+	if (IsBuilding())
+	{
+		return reinterpret_cast<CBaseObject*>(this)->m_iMaxHealth();
+	}
+
+	if (IsRobot())
+	{
+		return reinterpret_cast<CTFRobotDestruction_Robot*>(this)->m_iMaxHealth();
+	}
+
+	return 0;
+}
+
+bool CBaseEntity::IsEnemy()
+{
+	if ( CEntities::pLocalPlayer )
+	{
+		const int nLocalTeam = CEntities::pLocalPlayer->m_iTeamNum();
+		return nLocalTeam != m_iTeamNum();
+	}
+
+	return true; // everyone is a enemy if we dont exist
 }

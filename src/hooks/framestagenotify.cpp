@@ -20,7 +20,7 @@ INIT_VTABLE_HOOK(FrameStageNotify, void, (CHLClient* rdi, int stage), interfaces
 		{
 			if (config::thirdperson::key.Get().IsActive())
 			{
-				CTFPlayer *pLocal = features::entities.GetLocal();
+				CTFPlayer *pLocal = CEntities::pLocalPlayer;
 				if (pLocal && pLocal->IsAlive())
 					interfaces::Prediction->SetLocalViewAngles(helper::localplayer::LastAngle);
 			}
@@ -41,7 +41,7 @@ INIT_VTABLE_HOOK(FrameStageNotify, void, (CHLClient* rdi, int stage), interfaces
 	}
 	case FRAME_NET_UPDATE_END:
 	{
-		features::entities.Store();
+		CEntities::Update();
 		features::backtrack.Store();
 		features::spectators.OnFrameStageNotify();
 		features::spyalert.OnFrameStageNotify();

@@ -34,7 +34,7 @@ public:
 
 	void ApplyMaterials(CBaseEntity* entity, int drawflags);
 
-	static bool IsValidEntity(CTFPlayer* pLocal, const EntityListEntry& entity);
+	static bool IsValidEntity(CTFPlayer* pLocal, CBaseEntity* entity);
 
 private:
 	static void DoAttachmentColorModulation(CBaseEntity* attachment, const Color& orig_color);

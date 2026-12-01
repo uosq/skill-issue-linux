@@ -35,7 +35,7 @@ void Triggerbot::Hitscan(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pC
 		return;
 
 	helper::localplayer::Shoot(pLocal, pWeapon, pCmd, trace.m_pEnt);
-	features::entities.SetAimbotTarget(trace.m_pEnt);
+	CEntities::pAimbotTarget = trace.m_pEnt;
 }
 
 void Triggerbot::Run(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd)

@@ -14,7 +14,7 @@ using LevelShutdownFn = void (*)(CHLClient* rdi);
 
 INIT_VTABLE_HOOK(LevelShutdown, void, (CHLClient* rdi), interfaces::ClientDLL, 7)
 {
-	features::entities.Clear();
+	CEntities::OnGameDisconnect();
 	features::warp.Reset();
 	features::backtrack.Reset();
 	features::aimbot.Reset();

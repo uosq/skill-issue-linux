@@ -10,7 +10,6 @@
 #include "../../sdk/definitions/cusercmd.h"
 #include "../../sdk/definitions/studio.h"
 
-#include "../entitylist/structs.h"
 #include "../config/config.h"
 
 #include "../feature.h"
@@ -70,7 +69,7 @@ struct LagCompRecord
 class Backtrack
 {
 public:
-	bool IsValidPlayer(const EntityListEntry &entry);
+	bool IsValidPlayer(CTFPlayer* entry);
 	void Run(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd);
 	void Reset();
 	void Store();

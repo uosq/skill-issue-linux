@@ -54,12 +54,20 @@ void Chams::OnDoPostScreenSpaceEffects(CTFPlayer* pLocal)
 	const float savedBlend = interfaces::RenderView->GetBlend();
 	interfaces::RenderView->GetColorModulation(savedColor);
 
-	for (auto& ent : features::entities.GetEntities())
+	int nPlayerCount = 0;
+	CTFPlayer** players = CEntities::GetPlayers(&nPlayerCount);
+
+	if ( nPlayerCount == 0 )
+		return;
+
+	for (int i = 0; i < nPlayerCount; i++)
 	{
+		CTFPlayer* ent = players[i];
+
 		if (!IsValidEntity(pLocal, ent))
 			continue;
 
-		ApplyMaterials(ent.ptr, DRAW_FLAGS);
+		ApplyMaterials(ent, DRAW_FLAGS);
 	}
 
 	interfaces::RenderView->SetBlend(savedBlend);
@@ -198,15 +206,18 @@ bool Chams::IsDrawing() const
 	return is_drawing;
 }
 
-bool Chams::IsValidEntity(CTFPlayer* pLocal, const EntityListEntry& entry)
+bool Chams::IsValidEntity(CTFPlayer* pLocal, CBaseEntity* entry)
 {
-	if (entry.ptr == nullptr)
+	if (entry == nullptr)
 		return false;
 
-	if (!(entry.flags & (EntityFlags::IsAlive | EntityFlags::IsPlayer | EntityFlags::IsBuilding)))
+	if (!entry->IsAlive())
 		return false;
 
-	if (!entry.ptr->ShouldDraw())
+	if (!entry->IsPlayer() && !entry->IsBuilding())
+		return false;
+
+	if (!entry->ShouldDraw())
 		return false;
 
 	return ESP_Utils::IsValidEntity(pLocal, entry);

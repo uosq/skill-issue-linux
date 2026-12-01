@@ -72,7 +72,7 @@ public:
 	NETVAR(GetVelocity, "CBasePlayer->m_vecVelocity[0]", Vector)
 	NETVAR(GetFlags, "CBasePlayer->m_fFlags", int)
 	NETVAR(GetViewModel, "CBasePlayer->m_hViewModel[0]", EHANDLE)
-	NETVAR(GetHealth, "CBasePlayer->m_iHealth", int)
+	NETVAR(m_iHealth, "CBasePlayer->m_iHealth", int)
 	NETVAR(GetOrigin, "CTFPlayer->m_vecOrigin", Vector)
 	NETVAR(m_nForceTauntCam, "CTFPlayer->m_nForceTauntCam", bool)
 	NETVAR(m_lifeState, "CBasePlayer->m_lifeState", uint8_t) // 1 byte
@@ -113,7 +113,7 @@ public:
 		return *reinterpret_cast<std::array<int, 32> *>(uintptr_t(this) + nOffset);
 	}
 
-	bool IsAlive();
+	bool IsPlayerAlive();
 	bool InCond(ETFCond cond);
 	Vector GetEyePos();
 	bool IsGhost();
@@ -130,9 +130,10 @@ public:
 	std::string GetSteamID();
 	uint32_t GetSteamID3();
 	int GetMaxBuffedHealth();
-	int GetMaxHealth();
+	int GetPlayerMaxHealth();
 	float GetHealthFraction();
 	bool IsCritBoosted();
+	CTFWeaponBase* GetWeapon(); // wrapper of GetActiveWeapon
 
 	//void SetAbsOrigin();
 };

@@ -23,7 +23,7 @@ INIT_HOOK(CViewRender_ShouldDrawViewModel, bool, (void* rdi, bool bDrawviewmodel
 {
 	if (config::no_zoom::enabled.Get())
 	{
-		CTFPlayer* pLocal = features::entities.GetLocal();
+		CTFPlayer* pLocal = CEntities::pLocalPlayer;
 		if (pLocal && pLocal->InCond(TF_COND_ZOOMED))
 			return true;
 	}

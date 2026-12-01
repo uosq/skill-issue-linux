@@ -106,44 +106,44 @@ static bool ShouldPredictSwing(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 		shootPos = pLocal->GetEyePos();
 	}
 
-	for (const auto& entry : AimbotUtils::GetTargets(can_hit_teammates, local_team))
+	for (auto* pPlayer : AimbotUtils::GetTargets(can_hit_teammates, local_team))
 	{
-		if (entry.ptr == nullptr || (entry.flags & (EntityFlags::IsAlive | EntityFlags::IsBuilding | EntityFlags::IsPlayer)) == 0)
+		if (pPlayer == nullptr || pPlayer->IsAlive())
 			continue;
 
-		bool is_teammate = entry.ptr->m_iTeamNum() == local_team;
+		bool is_teammate = pPlayer->m_iTeamNum() == local_team;
 		if (is_teammate)
 		{
 			if (is_wrench)
 			{
-				if (!(entry.flags & EntityFlags::IsBuilding) || !CanWrenchHitBuilding(entry.ptr, pWeapon))
+				if (!pPlayer->IsBuilding() || !CanWrenchHitBuilding(pPlayer, pWeapon))
 					continue;
 			}
 			else if (!can_hit_teammates)
 				continue;
 		}
 
-		Vec3 old_origin = entry.ptr->GetAbsOrigin();
+		Vec3 old_origin = pPlayer->GetAbsOrigin();
 		
-		if (entry.flags & EntityFlags::IsPlayer)
+		if (pPlayer->IsPlayer())
 		{
 			std::vector<Vector> path;
 
-			features::prediction.BeginPrediction(static_cast<CTFPlayer*>(entry.ptr), smack_delay);
+			features::prediction.BeginPrediction(static_cast<CTFPlayer*>(pPlayer), smack_delay);
 
 			if (features::prediction.Simulate(path) && !path.empty())
-				entry.ptr->SetAbsOrigin(path.back());
+				pPlayer->SetAbsOrigin(path.back());
 
 			features::prediction.EndPrediction();
 		}
 
-		Vec3 center = entry.ptr->GetCenter();
+		Vec3 center = pPlayer->GetCenter();
 		Vec3 dir = center - shootPos;
 		float distance = dir.Normalize();
 
-		bool can_hit = (distance <= (swing_range * 2.5f) && CanHit(pWeapon, entry.ptr, shootPos, dir, distance));
+		bool can_hit = (distance <= (swing_range * 2.5f) && CanHit(pWeapon, pPlayer, shootPos, dir, distance));
 		
-		entry.ptr->SetAbsOrigin(old_origin);
+		pPlayer->SetAbsOrigin(old_origin);
 
 		if (can_hit)
 			return true; // we can hit someone
@@ -279,7 +279,7 @@ static bool LegitMelee(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd
 	if (config::aimbot::autoshoot.Get())
 		pCmd->buttons |= IN_ATTACK;
 
-	features::entities.SetAimbotTarget(pTarget);
+	CEntities::pAimbotTarget = pTarget;
 
 	return helper::localplayer::IsAttacking(pLocal, pWeapon, pCmd);
 }
@@ -308,24 +308,24 @@ static void RageMelee(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd,
 
 	int best_tick = -1;
 
-	for (const auto& entry : AimbotUtils::GetTargets(can_hit_teammates, local_team))
+	for (auto* pPlayer : AimbotUtils::GetTargets(can_hit_teammates, local_team))
 	{
-		if (entry.ptr == nullptr)
+		if (pPlayer == nullptr)
 			continue;
 
-		if ((entry.flags & (EntityFlags::IsAlive | EntityFlags::IsBuilding | EntityFlags::IsPlayer)) == 0)
+		if (!pPlayer->IsAlive())
 			continue;
 
-		bool is_teammate = entry.ptr->m_iTeamNum() == local_team;
+		bool is_teammate = pPlayer->m_iTeamNum() == local_team;
 
 		if (is_teammate)
 		{
 			if (is_wrench)
 			{
-				if (!(entry.flags & EntityFlags::IsBuilding))
+				if (!pPlayer->IsBuilding())
 					continue;
 
-				if (!CanWrenchHitBuilding(entry.ptr, pWeapon))
+				if (!CanWrenchHitBuilding(pPlayer, pWeapon))
 					continue;
 			}
 			else if (!can_hit_teammates)
@@ -334,26 +334,26 @@ static void RageMelee(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd,
 
 		bool valid_hit = false;
 
-		if (entry.flags & EntityFlags::IsPlayer)
+		if (pPlayer->IsPlayer())
 		{
 			std::vector<LagCompRecord> records;
-			if (features::backtrack.GetRecords(static_cast<CTFPlayer*>(entry.ptr), records))
+			if (features::backtrack.GetRecords(static_cast<CTFPlayer*>(pPlayer), records))
 			{
 				for (const auto& record : records)
 				{
-					Vec3 old_origin = entry.ptr->GetAbsOrigin();
-					Vec3 old_mins = entry.ptr->m_vecMins();
-					Vec3 old_maxs = entry.ptr->m_vecMaxs();
+					Vec3 old_origin = pPlayer->GetAbsOrigin();
+					Vec3 old_mins = pPlayer->m_vecMins();
+					Vec3 old_maxs = pPlayer->m_vecMaxs();
 
-					entry.ptr->SetAbsOrigin(record.m_vecAbsOrigin);
-					entry.ptr->m_vecMins() = record.m_vecMins;
-					entry.ptr->m_vecMaxs() = record.m_vecMaxs;
+					pPlayer->SetAbsOrigin(record.m_vecAbsOrigin);
+					pPlayer->m_vecMins() = record.m_vecMins;
+					pPlayer->m_vecMaxs() = record.m_vecMaxs;
 
-					Vec3 center = entry.ptr->GetCenter();
+					Vec3 center = pPlayer->GetCenter();
 					Vec3 dir = center - shootPos;
 					float distance = dir.Normalize();
 
-					if (distance <= (swing_range * 2.5f) && CanHit(pWeapon, entry.ptr, shootPos, dir, distance))
+					if (distance <= (swing_range * 2.5f) && CanHit(pWeapon, pPlayer, shootPos, dir, distance))
 					{
 						Vec3 aimAngles;
 						Math::VectorAngles(dir, aimAngles);
@@ -362,27 +362,27 @@ static void RageMelee(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd,
 						if (fov < smallest_fov && fov <= max_fov)
 						{
 							smallest_fov = fov;
-							pTarget = entry.ptr;
+							pTarget = pPlayer;
 							targetAngles = aimAngles;
 							best_tick = TIME_TO_TICKS(record.m_flSimTime + features::backtrack.GetInterp());
 							valid_hit = true;
 						}
 					}
 
-					entry.ptr->SetAbsOrigin(old_origin);
-					entry.ptr->m_vecMins() = old_mins;
-					entry.ptr->m_vecMaxs() = old_maxs;
+					pPlayer->SetAbsOrigin(old_origin);
+					pPlayer->m_vecMins() = old_mins;
+					pPlayer->m_vecMaxs() = old_maxs;
 				}
 			}
 		}
 
 		if (!valid_hit)
 		{
-			Vec3 center = entry.ptr->GetCenter();
+			Vec3 center = pPlayer->GetCenter();
 			Vec3 dir = center - shootPos;
 			float distance = dir.Normalize();
 
-			if (distance <= (swing_range * 2.5f) && CanHit(pWeapon, entry.ptr, shootPos, dir, distance))
+			if (distance <= (swing_range * 2.5f) && CanHit(pWeapon, pPlayer, shootPos, dir, distance))
 			{
 				Vec3 aimAngles;
 				Math::VectorAngles(dir, aimAngles);
@@ -391,7 +391,7 @@ static void RageMelee(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd,
 				if (fov < smallest_fov && fov <= max_fov)
 				{
 					smallest_fov = fov;
-					pTarget = entry.ptr;
+					pTarget = pPlayer;
 					targetAngles = aimAngles;
 					best_tick = -1; // not backtrack
 				}
@@ -408,7 +408,7 @@ static void RageMelee(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd,
 	if (ApplyAim(pLocal, pWeapon, pTarget, state, viewAngles, targetAngles, pCmd))
 		AimbotUtils::ShootCallback(pCmd, pTarget);
 
-	features::entities.SetAimbotTarget(pTarget);
+	CEntities::pAimbotTarget = pTarget;
 }
 
 void AimbotMelee::Run(CTFPlayer *pLocal, CTFWeaponBase *pWeapon, CUserCmd *pCmd, AimbotState &state)

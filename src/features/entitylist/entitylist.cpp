@@ -1,220 +1,162 @@
 #include "entitylist.h"
-#include "structs.h"
 
-#include "../gui/utils/string_utils.h"
+#include "../../sdk/interfaces/interfaces.h"
+#include "../../sdk/signatures/signatures.h"
 
-void EntityList::Clear()
+ADD_SIG_OFF(g_TF_PR, "client.so", "74 ? 80 38 00 49 89 C6", -26)
+
+constexpr size_t MAX_PLAYERS = 100; // every player array needs to have 100 indexes as we can be playing on a 100 player server
+
+CTFPlayer* CEntities::pLocalPlayer = nullptr;
+CTFWeaponBase* CEntities::pLocalWeapon = nullptr;
+CBaseEntity* CEntities::pAimbotTarget = nullptr;
+CTFPlayerResource** CEntities::pPlayerResource = nullptr;
+
+static CTFPlayer* s_arrPlayers[MAX_PLAYERS] = {};
+static size_t s_nPlayerCount = 0;
+
+static CTFPlayer* s_arrTeammates[MAX_PLAYERS] = {};
+static size_t s_nTeammateCount = 0;
+
+static CTFPlayer* s_arrEnemies[MAX_PLAYERS] = {};
+static size_t s_nEnemyCount = 0;
+
+static void ResetLocalPlayer()
 {
-	s_vecEntities.clear();
-	s_pLocalPlayer = nullptr;
-	s_pPlayerResource = nullptr;
-	s_vecStaticEntities.clear();
+	CEntities::pLocalPlayer = nullptr;
+	CEntities::pLocalWeapon = nullptr;
 }
 
-void EntityList::StoreBaseAnimating(CBaseAnimating* pAnimating)
+void CEntities::UpdateLocalPlayer()
 {
-	if (pAnimating == nullptr)
-		return;
+	ResetLocalPlayer();
 
-	const model_t* model = pAnimating->GetModel();
+	const int nIndex = interfaces::Engine->GetLocalPlayer();
 
-	if (model == nullptr)
-		return;
-
-	const char* model_name = interfaces::ModelInfoClient->GetModelName(model);
-
-	if (model_name == nullptr || model_name[0] == '\0')
-		return;
-
-	// yes, maybe using fnv's hashing might be more efficient here
-	// but i like it readable and i'm too lazy to check what is the exact model name
-
-	if (ContainsInsensitive(model_name, "ammopack"))
-		s_vecStaticEntities.emplace_back(StaticEntity{StaticEntityType::AMMOPACK, pAnimating});
-	else if (ContainsInsensitive(model_name, "medkit"))
-		s_vecStaticEntities.emplace_back(StaticEntity{StaticEntityType::MEDKIT, pAnimating});
-
-	//Logs::Info(std::string("Found CBaseAnimating with model ") + model_name);
-}
-
-// Call in LevelInitPostEntity
-void EntityList::Reserve()
-{
-	s_vecEntities.reserve(128);
-	s_vecStaticEntities.reserve(128);
-
-	// interfaces::Cvar->ConsolePrintf("Reserved %i entities\n",
-	// maxentities);
-}
-
-// Call in FrameStageNotify -> FRAME_NET_UPDATE_END
-void EntityList::Store()
-{
-	Clear();
-
-	s_pLocalPlayer = helper::engine::GetLocalPlayer();
-	if (s_pLocalPlayer == nullptr)
-		return;
-
-	int localTeam = s_pLocalPlayer->m_iTeamNum();
-
-	for (int i = 1; i <= interfaces::EntityList->GetHighestEntityIndex(); i++)
+	if ( nIndex > 0 )
 	{
-		IClientEntity *entity = interfaces::EntityList->GetClientEntity(i);
-		if (entity == nullptr || entity->IsDormant())
+		pLocalPlayer = reinterpret_cast<CTFPlayer*>(interfaces::EntityList->GetClientEntity(nIndex));
+
+		if ( pLocalPlayer )
+			pLocalWeapon = pLocalPlayer->GetWeapon();
+	}
+}
+
+void CEntities::UpdatePlayers()
+{
+	const int nMaxClients = interfaces::Engine->GetMaxClients();
+	const int nLocalTeam = pLocalPlayer ? pLocalPlayer->m_iTeamNum() : -1;
+
+	// reset the arrays so they are "empty"
+	s_nPlayerCount = 0;
+	s_nTeammateCount = 0;
+	s_nEnemyCount = 0;
+
+	for (int i = 0; i < nMaxClients; i++)
+	{
+		CTFPlayer* pPlayer = reinterpret_cast<CTFPlayer*>(interfaces::EntityList->GetClientEntity(i));
+
+		if ( !pPlayer || !pPlayer->IsPlayer() || pPlayer->IsDormant() /* || pPlayer == pLocalPlayer fuck i need to fix esp and glow */ )
 			continue;
 
-		switch (entity->GetClassID())
+		s_arrPlayers[s_nPlayerCount] = pPlayer;
+		s_nPlayerCount++;
+
+		const int nTeam = pPlayer->m_iTeamNum();
+
+		if ( nTeam == nLocalTeam )
 		{
-		case ETFClassID::CTFPlayer:
-		{
-			CTFPlayer *player = static_cast<CTFPlayer *>(entity);
-
-			// cant skip lp or else ESP, Chams and Glow
-			// don't highlight us skip localplayer
-			// if (player == m_pLocalPlayer)
-			// break;
-
-			EntityListEntry entry;
-			entry.flags = EntityFlags::IsPlayer;
-			entry.ptr   = player;
-
-			if (player->m_iTeamNum() != localTeam)
-				entry.flags |= EntityFlags::IsEnemy;
-
-			if (player->IsAlive())
-				entry.flags |= EntityFlags::IsAlive;
-
-			s_vecEntities.emplace_back(entry);
-
-			// skip localplayer :))
-			// btw this is fucking bullshit
-			// calling Backtrack::Store() directly on
-			// FrameStageNotify does not work
-			//if (player->GetIndex() != m_pLocalPlayer->GetIndex())
-				//Backtrack::Store(m_pLocalPlayer, entry);
-
-			break;
+			s_arrTeammates[s_nTeammateCount] = pPlayer;
+			s_nTeammateCount++;
 		}
-
-		case ETFClassID::CObjectSentrygun:
-		case ETFClassID::CObjectDispenser:
-		case ETFClassID::CObjectTeleporter:
+		else
 		{
-			CBaseObject *building = static_cast<CBaseObject *>(entity);
-			if (building->m_iHealth() <= 0)
-				break;
-
-			EntityListEntry entry = {};
-			entry.flags	      = EntityFlags::IsBuilding | EntityFlags::IsAlive;
-			entry.ptr	      = building;
-
-			if (building->m_iTeamNum() != localTeam)
-				entry.flags |= EntityFlags::IsEnemy;
-
-			s_vecEntities.emplace_back(entry);
-			break;
-		}
-
-		case ETFClassID::CTFPlayerResource:
-		{
-			s_pPlayerResource = static_cast<CTFPlayerResource *>(entity);
-			break;
-		}
-
-		case ETFClassID::CTFProjectile_Rocket:
-		case ETFClassID::CTFProjectile_Arrow:
-		case ETFClassID::CTFProjectile_BallOfFire:
-		case ETFClassID::CTFProjectile_Flare:
-		case ETFClassID::CTFProjectile_HealingBolt:
-		case ETFClassID::CTFProjectile_Jar:
-		case ETFClassID::CTFProjectile_JarGas:
-		case ETFClassID::CTFProjectile_JarMilk:
-		case ETFClassID::CTFProjectile_SentryRocket:
-		case ETFClassID::CTFGrenadePipebombProjectile:
-		{
-			CBaseProjectile *baseEnt = static_cast<CBaseProjectile *>(entity);
-
-			EntityListEntry entry	 = {};
-			entry.flags		 = EntityFlags::IsProjectile | EntityFlags::IsAlive;
-			entry.ptr		 = baseEnt;
-
-			if (baseEnt->m_iTeamNum() != localTeam)
-				entry.flags |= EntityFlags::IsEnemy;
-
-			s_vecEntities.emplace_back(entry);
-			break;
-		}
-
-		case ETFClassID::CBaseAnimating:
-		{
-			CBaseAnimating* pAnimating = static_cast<CBaseAnimating*>(entity);
-			StoreBaseAnimating(pAnimating);
-			break;
-		}
-
-		default:
-			break;
+			s_arrEnemies[s_nEnemyCount] = pPlayer;
+			s_nEnemyCount++;
 		}
 	}
 }
 
-CTFPlayer* EntityList::GetLocal()
+CTFPlayer** CEntities::GetPlayers(int* pCount)
 {
-	return s_pLocalPlayer;
-}
-
-CTFPlayerResource* EntityList::GetPlayerResources()
-{
-	return s_pPlayerResource;
-}
-
-const std::vector<EntityListEntry>& EntityList::GetEntities()
-{
-	return s_vecEntities;
-}
-
-std::vector<EntityListEntry> EntityList::GetTeammates()
-{
-	std::vector<EntityListEntry> teammates;
-
-	for (const auto &entry : s_vecEntities)
+	if ( pCount )
 	{
-		if (entry.flags & EntityFlags::IsEnemy)
-			continue;
-
-		teammates.emplace_back(entry);
+		*pCount = s_nPlayerCount;
 	}
 
-	return teammates;
+	return s_arrPlayers;
 }
 
-std::vector<EntityListEntry> EntityList::GetEnemies()
+CTFPlayer** CEntities::GetEnemies(int* pCount)
 {
-	std::vector<EntityListEntry> enemies;
-
-	for (const auto &entry : s_vecEntities)
+	if ( pCount )
 	{
-		if (!(entry.flags & EntityFlags::IsEnemy))
-			continue;
-
-		enemies.emplace_back(entry);
+		*pCount = s_nEnemyCount;
 	}
 
-	return enemies;
+	return s_arrEnemies;
 }
 
-CBaseEntity* EntityList::GetAimbotTarget()
+CTFPlayer** CEntities::GetTeammates(int* pCount)
 {
-	return s_pAimbotTarget;
+	if ( pCount )
+	{
+		*pCount = s_nTeammateCount;
+	}
+
+	return s_arrTeammates;
 }
 
-void EntityList::SetAimbotTarget(CBaseEntity* pEntity)
+void CEntities::Update()
 {
-	s_pAimbotTarget = pEntity;
+	UpdateLocalPlayer();
+	UpdatePlayers();
 }
 
-const std::vector<StaticEntity>& EntityList::GetStaticEntities()
+void CEntities::UpdatePlayerResource()
 {
-	return s_vecStaticEntities;
+	/*
+	to get g_TF_PR go inside client.so
+	search for the xref: #TF_PVE_Player_BuyBack_Fixed
+	you'll enter the ClientModeTFNormal::FireGameEvent function
+	the if condition checking for a global variable right above the xref is g_TF_PR
+	you can validate it by checking if a function passing the string "player" has the same variable being passed is the same one in the if condition
+	btw Ghidra is fucking shit and can't even see this piece of code as a function, fuck you NSA
+
+	if (g_TF_PR != (long *)0x0) {
+		pcVar42 = "#TF_PVE_Player_BuyBack";
+		if (*(int *)(DAT_030cd9b8 + 0x58) != 0) {
+			pcVar42 = "#TF_PVE_Player_BuyBack_Fixed";
+		}
+======>		uVar47 = (**(code **)(*g_TF_PR + 0x748))(g_TF_PR,uVar39);
+======>		FUN_02004790(lVar43,"player",uVar47);
+		uVar40 = (**(code **)(*param_2 + 0x38))(param_2,"cost",0);
+		FUN_020040f0(lVar43,"credits",uVar40);
+		FUN_01cbe890(param_1,uVar39,pcVar42,lVar43);
+		lVar48 = FUN_01c9c900();
+		if (lVar48 != 0) {
+			FUN_017c5330(0,lVar48,"MVM.PlayerBoughtIn",0);
+		}
+	}
+
+	*/
+
+	// LEA r13, [g_TF_PR]
+	//static uintptr_t g_TF_PR = reinterpret_cast<uintptr_t>(sigscan_module("client.so", "74 ? 80 38 00 49 89 C6")) - 26;
+
+	if ( !Sigs::g_TF_PR.GetPointer() )
+		return;
+
+	pPlayerResource = reinterpret_cast<CTFPlayerResource**>(RelToAbs(reinterpret_cast<uintptr_t>(Sigs::g_TF_PR.GetPointer()), 3, 7));
+}
+
+void CEntities::OnGameDisconnect()
+{
+	s_nPlayerCount = 0;
+	s_nTeammateCount = 0;
+	s_nEnemyCount = 0;
+
+	ResetLocalPlayer();
+
+	pAimbotTarget = nullptr;
 }

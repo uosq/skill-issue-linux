@@ -6,6 +6,7 @@
 // CMultiPlayerAnimState::Update
 // one of them is it
 
+#if 0
 INIT_HOOK(CTFPlayerAnimState_Update, void, (void* thisptr, float eyeYaw, float eyePitch), "client.so", "55 31 C0 48 89 E5 41 57 41 56 41 55 66 41 0F 7E CD")
 {
 	if (thisptr == nullptr)
@@ -38,3 +39,4 @@ INIT_HOOK(CTFPlayerAnimState_Update, void, (void* thisptr, float eyeYaw, float e
 	// on ghidra this has no parameters, so maybe that is why?
 	original_CTFPlayerAnimState_Update(thisptr, helper::localplayer::LastAngle.y, helper::localplayer::LastAngle.x);
 }
+#endif

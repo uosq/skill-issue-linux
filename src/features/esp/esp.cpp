@@ -110,7 +110,7 @@ static int GetEntityMaxHealth(CBaseEntity* pEntity)
 {
 	if (pEntity->IsPlayer())
 	{
-		CTFPlayerResource* pResources = features::entities.GetPlayerResources();
+		CTFPlayerResource* pResources = *CEntities::pPlayerResource;
 		if (!pResources) return -1;
 
 		return pResources->m_iMaxHealth(pEntity->GetIndex());
@@ -254,41 +254,50 @@ static std::string GetEntityName(CBaseEntity* pEntity)
 
 void ESP::FillTargets(CTFPlayer* pLocal)
 {
-	constexpr int iVALID_FLAGS = EntityFlags::IsAlive | EntityFlags::IsBuilding | EntityFlags::IsPlayer;
-
 	std::vector<ESPData> tempData;
 	tempData.reserve(interfaces::Engine->GetMaxClients());
 
 	int localIndex = pLocal->GetIndex();
 	Vec3 localOrigin = pLocal->GetAbsOrigin();
 
-	for (const auto& entry : features::entities.GetEntities())
+	int nPlayerCount = 0;
+	auto players = CEntities::GetPlayers(&nPlayerCount);
+
+	for (int i = 0; i < nPlayerCount; i++)
 	{
-		if (entry.ptr == nullptr || !(entry.flags & iVALID_FLAGS))
+		auto player = players[i];
+
+		if (player == nullptr)
 			continue;
 
-		if (!ESP_Utils::IsValidEntity(pLocal, entry))
+		if (!player->IsAlive())
 			continue;
 
-		if (entry.ptr->GetIndex() == localIndex && !features::thirdperson.IsThirdPerson(pLocal))
+		if (!player->IsPlayer() || !player->IsBuilding())
+			continue;
+
+		if (!ESP_Utils::IsValidEntity(pLocal, player))
+			continue;
+
+		if (player->GetIndex() == localIndex && !features::thirdperson.IsThirdPerson(pLocal))
 			continue;
 
 		ESPData data;
-		if (!GetEntityBounds(entry.ptr, data))
+		if (!GetEntityBounds(player, data))
 			continue;
 
-		data.text_scale = GetTextScale(localOrigin.DistTo(entry.ptr->GetAbsOrigin()));
+		data.text_scale = GetTextScale(localOrigin.DistTo(player->GetAbsOrigin()));
 
-		data.name = GetEntityName(entry.ptr);
+		data.name = GetEntityName(player);
 
-		data.health = GetEntityHealth(entry.ptr);
-		data.maxHealth = GetEntityMaxHealth(entry.ptr);
-		data.hasHealthbar = GetHealthbarBounds(entry.ptr, data, data.hb);
-		CalcHealthBarLayout(data, entry.ptr);
+		data.health = GetEntityHealth(player);
+		data.maxHealth = GetEntityMaxHealth(player);
+		data.hasHealthbar = GetHealthbarBounds(player, data, data.hb);
+		CalcHealthBarLayout(data, player);
 
-		if (entry.ptr->IsPlayer())
+		if (player->IsPlayer())
 		{
-			CTFPlayer* pTargetPlayer = static_cast<CTFPlayer*>(entry.ptr);
+			CTFPlayer* pTargetPlayer = reinterpret_cast<CTFPlayer*>(player);
 
 			// class
 			static const char* classes[] { "Scout", "Sniper", "Soldier", "Demoman", "Medic", "Heavy", "Pyro", "Spy", "Engineer" };
@@ -310,6 +319,7 @@ void ESP::FillTargets(CTFPlayer* pLocal)
 		tempData.emplace_back(data);
 	}
 
+	#if 0
 	for (const auto& entry : features::entities.GetStaticEntities())
 	{
 		if (entry.entity == nullptr)
@@ -337,6 +347,7 @@ void ESP::FillTargets(CTFPlayer* pLocal)
 
 		tempData.emplace_back(data);
 	}
+	#endif
 
 	std::lock_guard<std::mutex> lock(m_esp_mutex);
 	m_vec_data = std::move(tempData);
@@ -550,7 +561,7 @@ static void DrawWeapon(ImDrawList* pDraw, ESPData& data)
 
 void ESP::OnImGui()
 {
-	CTFPlayer* pLocal = features::entities.GetLocal();
+	CTFPlayer* pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return;
 
@@ -610,7 +621,7 @@ void ESP::OnFrameStageNotify()
 	if (!config::esp::enabled.Get())
 		return Reset();
 
-	CTFPlayer* pLocal = features::entities.GetLocal();
+	CTFPlayer* pLocal = CEntities::pLocalPlayer;
 	if (pLocal == nullptr)
 		return Reset();
 
