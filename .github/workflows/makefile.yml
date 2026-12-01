@@ -24,7 +24,7 @@ jobs:
       uses: Jarod42/install-premake5@v7
 
     - name: Build the project
-      run: scripts/build.sh
+      run: cd scripts && build.sh
 
     - name: Upload a Build Artifact
       uses: actions/upload-artifact@v7.0.2
