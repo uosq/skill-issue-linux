@@ -104,7 +104,7 @@ ret name args
 			return; \
 		} \
 		\
-		original_## name = reinterpret_cast<name## Fn>(reinterpret_cast<uintptr_t>(match) - (offset)); \
+		original_## name = reinterpret_cast<name## Fn>(reinterpret_cast<uintptr_t>(match) + (offset)); \
 		\
 		if (PREPARE_HOOK(original_## name, name) != FUNCHOOK_ERROR_SUCCESS) \
 		{ \

@@ -22,34 +22,15 @@ Before building, make sure your system meets the following requirements:
 
 * OS: Linux (Ubuntu, Arch, Gentoo, Nix, etc)
 * Compiler: GCC (supporting at least the C++17 standard)
-* Dependencies: libsdl2-dev, libcurl4-openssl-dev, libsdl2-dev, libvulkan-dev
-
-## Build Architecture
-
-| Flag | Target | Description
-| - | - | - |
-| v3 | x86-64-v3 | **Recommended**, has better performance |
-| compat | x86-64 (Generic) | Use this if you see "Illegal Instruction" errors when attaching |
+* Dependencies: libsdl2-dev, libcurl4-openssl-dev, libsdl2-dev, libvulkan-dev, premake5
 
 ## How To Build
 
 You can compile the project using the provided `build.sh` script
 
-### First Option: Auto
-
-If you don't specify a mode, the build script will try to identify what instructions your CPU can use and will choose between `v3` and `compat`
-
 ```bash
 ./build.sh
 ```
-
-### Second Option: Manual
-
-If you specify a mode (either `v3` or `compat`), the build script will compile to that architecture
-
-[Go to Build Architecture to understand the differences](#build-architecture)
-
-The files `attach.sh`, `build.sh` and `debug.sh` can be specified which version to use
 
 ## How To Attach
 
@@ -66,8 +47,3 @@ Example:
 cd build
 sudo ./attach.sh
 ```
-## Loader
-
-There is a separate loader you can use: `sk_loader.sh` that provides a very user-friendly and easy to use UI
-
-To use it, you'll need the following dependencies: **wget**, **whiptail**, **unzip**, **make**, **grep**

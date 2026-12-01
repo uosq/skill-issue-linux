@@ -24,7 +24,7 @@
 	if ((int)eCond < 0x40) {
 */
 
-INIT_HOOK(InCond, bool, (void* rdi, ETFCond eCond), "client.so", "55 83 FE 1F 48 89 E5 41 54 41 89 F4")
+INIT_HOOK_OFFSET(InCond, bool, (void* rdi, ETFCond eCond), "client.so", "D3 E0 23 02 0F 95 C0 5B", -30)
 {
 	if (eCond == TF_COND_ZOOMED && config::no_scope_overlay::enabled.Get())
 		return false;
