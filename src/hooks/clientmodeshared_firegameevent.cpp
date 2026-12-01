@@ -1,3 +1,5 @@
+#if 0
+
 #include "../sdk/definitions/igameevents.h"
 
 #include "../features/hookmanager/hookmanager.hpp"
@@ -7,3 +9,5 @@ INIT_HOOK(FireGameEvent, void, (void* self, IGameEvent* event), "client.so", "55
 {
 	original_FireGameEvent(self, event);
 }
+
+#endif

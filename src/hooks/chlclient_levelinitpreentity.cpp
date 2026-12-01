@@ -1,3 +1,5 @@
+#if 0
+
 #include "../sdk/definitions/ivengineclient.h"
 #include "../sdk/interfaces/interfaces.h"
 
@@ -9,3 +11,5 @@ INIT_VTABLE_HOOK(LevelInitPreEntity, void, (CHLClient* thisptr, const char* mapN
 {
 	original_LevelInitPreEntity(thisptr, mapName);
 }
+
+#endif

@@ -1,3 +1,5 @@
+#if 0
+
 #include "../sdk/definitions/ienginevgui.h"
 #include "../sdk/interfaces/interfaces.h"
 
@@ -9,3 +11,5 @@ INIT_VTABLE_HOOK(IEngineVGuiInternal_VGuiPaint, void, (IEngineVGuiInternal* rdi,
 {
 	original_IEngineVGuiInternal_VGuiPaint(rdi, paint);
 }
+
+#endif
