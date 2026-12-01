@@ -7,7 +7,8 @@ if [ "$PID" = "" ]; then
 	exit 1;
 fi
 
-SO="$PWD/../build/debug/libSkillIssue.so"
+cd ..
+SO="$PWD/build/debug/libSkillIssue.so"
 
 sudo gdb -q -n -p "$PID" \
 	-ex "set pagination off" \

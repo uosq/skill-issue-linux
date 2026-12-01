@@ -18,7 +18,7 @@ project "ThirdPartyC"
 	kind "StaticLib"
 	language "C"
 	cdialect "C17"
-	files { "thirdparty/**.c" }
+	files { "src/thirdparty/**.c" }
 	warnings "Off"
 	pic "On"
 	defines { "FUNCHOOK_USE_DISTORM", "DISASM_DISTORM" }
@@ -35,8 +35,8 @@ project "SkillIssue"
 	kind "SharedLib"
 	language "C++"
 	cppdialect "C++17"
-	links { "ThirdPartyC", "ThirdPartyCpp" }
-	files { "src/features/**.cpp", "src/hooks/*.cpp", "src/sdk/**.cpp" }
+	links { "ThirdPartyC", "ThirdPartyCpp", "SDL2", "vulkan", "curl", "dl", "m" }
+	files { "src/features/**.cpp", "src/hooks/*.cpp", "src/sdk/**.cpp", "src/main.cpp" }
 
 	filter "configurations:Debug"
 	targetdir "build/debug"

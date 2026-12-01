@@ -50,7 +50,7 @@ static void InitThread()
 	CHookManager::LoadAllHooks();
 }
 
-extern "C" void __attribute__((visibility("default"))) InitSkillIssue()
+extern "C" void InitSkillIssue()
 {
 	std::thread init_thread(InitThread);
 	init_thread.detach();
