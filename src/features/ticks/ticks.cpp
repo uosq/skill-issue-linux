@@ -26,8 +26,8 @@
 // can probably use the one in CL_Move as well but it is very broken in my ghidra project so i can't see shit with it lmao
 
 ADD_SIG(net_time_addr, "engine.so", "48 8D 05 ? ? ? ? 66 0F EF C9 F3 0F 5A 8F DC 93 00 00")
-ADD_SIG_OFF(host_frametime_unbounded_addr, "engine.so", "48 8D 51 10 48 89 55 90", -7)
-ADD_SIG_OFF(host_frametime_stddeviation_addr, "engine.so", "89 95 B8 9A FB FF F3 0F 10 08", -15)
+ADD_SIG_OFF(host_frametime_unbounded_addr, "engine.so", "48 8D 51 10 48 89 55 90", -0x7)
+ADD_SIG_OFF(host_frametime_stddeviation_addr, "engine.so", "89 95 B8 9A FB FF F3 0F 10 08", -0x15)
 //ADD_SIG(Con_NXPrintf, "engine.so", "55 49 89 F2 48 89 E5 41 55 41 54 49 89 FC 48 81 EC D0 10 00 00")
 ADD_SIG(Host_ShouldRun, "engine.so", "48 8B 15 ? ? ? ? B8 01 00 00 00 8B 72 58")
 
@@ -70,7 +70,7 @@ void TickManager::Post_CreateMove(int sequence_number)
 	features::trigger.Run(pLocal, pWeapon, pCmd);
 	features::warp.RunCreateMove(pLocal, pWeapon, pCmd);
 
-	if (reinterpret_cast<CClientState *>(interfaces::ClientState)->chokedcommands >= 21)
+	if (interfaces::ClientState->chokedcommands >= 21)
 		m_bSendPacket = true;
 
 	if (m_bSendPacket)
@@ -81,7 +81,7 @@ void TickManager::Post_CreateMove(int sequence_number)
 
 void TickManager::CL_SendMove(void)
 {
-	CClientState *cl = static_cast<CClientState *>(interfaces::ClientState);
+	CClientState *cl = interfaces::ClientState;
 
 	byte data[4000];
 
@@ -97,14 +97,14 @@ void TickManager::CL_SendMove(void)
 	moveMsg.m_nNewCommands = std::clamp(moveMsg.m_nNewCommands, 0, MAX_NEW_COMMANDS);
 
 	// Determine number of backup commands to send along
-	int extracmds		  = m_iChokedCommands + 1 - moveMsg.m_nNewCommands;
-	int backupcmds		  = std::max(2, extracmds);
+	int extracmds = m_iChokedCommands + 1 - moveMsg.m_nNewCommands;
+	int backupcmds = std::max(2, extracmds);
 	moveMsg.m_nBackupCommands = std::clamp(0, backupcmds, MAX_BACKUP_COMMANDS);
 
-	int numcmds		  = moveMsg.m_nNewCommands + moveMsg.m_nBackupCommands;
-	int from		  = -1; // first command is deltaed against zeros
+	int numcmds = moveMsg.m_nNewCommands + moveMsg.m_nBackupCommands;
+	int from = -1; // first command is deltaed against zeros
 
-	bool bOK		  = true;
+	bool bOK = true;
 
 	for (int to = nextcommandnr - numcmds + 1; to <= nextcommandnr; to++)
 	{
@@ -128,7 +128,7 @@ void TickManager::CL_SendMove(void)
 
 void TickManager::CL_Move(float accumulated_extra_samples, bool bFinalTick)
 {
-	CClientState *cl	       = interfaces::ClientState;
+	CClientState *cl = interfaces::ClientState;
 
 	static ConVar *host_limitlocal = interfaces::Cvar->FindVar("host_limitlocal");
 	static ConVar *cl_cmdrate      = interfaces::Cvar->FindVar("cl_cmdrate");
