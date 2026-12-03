@@ -7,8 +7,7 @@ if [ "$PID" = "" ]; then
 	exit 1;
 fi
 
-cd ..
-SO="$PWD/build/release/libSkillIssue.so"
+SO="$PWD/libSkillIssue.so"
 
 gdb -q -n --batch -p "$PID" \
 	-ex "set pagination off" \
