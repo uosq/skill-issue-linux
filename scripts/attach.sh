@@ -1,22 +1,13 @@
 #!/usr/bin/env bash
 
 PID=$(pidof -s tf_linux64)
-MODE="$1"
-SO=""
 
-if [ "$MODE" = "v3" ]; then
-	SO="$PWD/x86-64-v3/libvapo.so"
-elif [ "$MODE" = "compat" ]; then
-	SO="$PWD/x86-64/libvapo.so"
-else
-	if grep -q avx2 /proc/cpuinfo; then
-		SO="$PWD/x86-64-v3/libvapo.so"
-		echo "Auto: v3"
-	else
-		SO="$PWD/x86-64/libvapo.so"
-		echo "Auto: compat"
-	fi
+if [ "$PID" = "" ]; then
+	echo "TF2 is not open!";
+	exit 1;
 fi
+
+SO="$PWD/libSkillIssue.so"
 
 gdb -q -n --batch -p "$PID" \
 	-ex "set pagination off" \
