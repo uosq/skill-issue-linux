@@ -10,7 +10,6 @@
 class Sig
 {
       public:
-	// rip_len: Länge der rip-relativen Instruktion bei match+offset, 0 = nicht auflösen
 	Sig(const std::string &name, const std::string &dll, const std::string &pattern, const int32_t offset = 0,
 	    const int32_t rip_len = 0)
 	{
