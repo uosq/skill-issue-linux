@@ -1,7 +1,10 @@
 #include "interfaces.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
+
+#include <dlfcn.h>
 
 #include "createinterface.h"
 
@@ -73,19 +76,32 @@ template <typename T> bool GetInterface(T *&out, CreateInterfaceFn factory, cons
 	return true;
 }
 
-template <typename T>
-static bool GetGlobalInterface(T*& out, const char* module_name, const char* signature, const char* interface_name, bool is_mov_instruction = false, uint32_t offset = 0x0)
+// Returns match + offset, or 0 if the signature was not found.
+// The offset is applied only after the check, otherwise a failed scan would look valid.
+static std::uintptr_t FindSig(const char* module_name, const char* signature, const char* name, std::ptrdiff_t offset = 0)
 {
-	uintptr_t sig_address = reinterpret_cast<uintptr_t>(sigscan_module(module_name, signature)) + offset;
-	if (!sig_address)
+	const auto match = reinterpret_cast<std::uintptr_t>(sigscan_module(module_name, signature));
+	if (!match)
 	{
-		std::fprintf(stderr, "[!] Skill Issue Error: Signature for '%s' not found in %s!\n", interface_name, module_name);
-		return false;
+		std::fprintf(stderr, "[!] Skill Issue Error: Signature for '%s' not found in %s!\n", name, module_name);
+		return 0;
 	}
 
-	uintptr_t resolved_addr = RelToAbs(sig_address);
+	return match + offset;
+}
 
-	if (is_mov_instruction)
+// is_object = false: the resolved address is a global pointer variable, read it once (ClientMode, GlobalVars, CInput).
+// is_object = true:  the resolved address is the object itself (gHUD).
+template <typename T>
+static bool GetGlobalInterface(T*& out, const char* module_name, const char* signature, const char* interface_name, bool is_object = false, std::ptrdiff_t offset = 0)
+{
+	const std::uintptr_t sig_address = FindSig(module_name, signature, interface_name, offset);
+	if (!sig_address)
+		return false;
+
+	const std::uintptr_t resolved_addr = RelToAbs(sig_address);
+
+	if (is_object)
 		out = reinterpret_cast<T*>(resolved_addr);
 	else
 		out = *reinterpret_cast<T**>(resolved_addr);
@@ -217,6 +233,11 @@ bool init_interfaces()
 
 		typedef IKeyValuesSystem *(*KeyValuesSystemFn)();
 		KeyValuesSystemFn GetKeyValuesSystem = reinterpret_cast<KeyValuesSystemFn>(dlsym(vstdlib, "KeyValuesSystem"));
+		if (!GetKeyValuesSystem)
+		{
+			std::fprintf(stderr, "[!] Skill Issue Error: Couldn't get symbol 'KeyValuesSystem'!\n");
+			return false;
+		}
 
 		interfaces::KeyValuesSystem = GetKeyValuesSystem();
 		if (!interfaces::KeyValuesSystem)
@@ -228,33 +249,27 @@ bool init_interfaces()
 
 bool init_global_interfaces()
 {
-	if (!GetGlobalInterface(interfaces::ClientMode, "client.so", "48 8D 05 ? ? ? ? 40 0F B6 F6 48 8B 38", "ClientMode"))
+	// The trailing "48 8B 07 FF 60 58" makes this unique; the shorter form matched three places.
+	if (!GetGlobalInterface(interfaces::ClientMode, "client.so", "48 8D 05 ? ? ? ? 40 0F B6 F6 48 8B 38 48 8B 07 FF 60 58", "ClientMode"))
 		return false;
 
 	if (!GetGlobalInterface(interfaces::GlobalVars, "client.so", "4C 8D 15 ? ? ? ? 49 8B 02", "GlobalVars"))
 		return false;
 
-	AttributeHookValue = reinterpret_cast<AttributeHookValueFn>(reinterpret_cast<std::uintptr_t>(sigscan_module("client.so", "F3 0F 11 45 AC 48 89 55 98")) - 0x1E);
+	AttributeHookValue = reinterpret_cast<AttributeHookValueFn>(FindSig("client.so", "F3 0F 11 45 AC 48 89 55 98", "AttributeHookValue", -0x1E));
 	if (!AttributeHookValue)
-	{
-		std::fprintf(stderr, "[!] Skill Issue Error: Failed to find AttributeHookValue signature!\n");
 		return false;
-	}
 
 	if (!GetGlobalInterface(interfaces::CInput, "client.so", "48 8D 05 ? ? ? ? 48 8B 38 48 8B 07 FF 90 ? ? ? ? 48 8D 15 ? ? ? ? 84 C0", "CInput"))
 		return false;
 
 	{
-		const auto pSig = reinterpret_cast<std::uintptr_t>(sigscan_module("engine.so", "BE 0C 00 00 00 48 89 C7")) - 22;
-
-		if ( !pSig )
-		{
-			fprintf(stderr, "g_pClientState is null!");
+		// match - 0x22 is "lea r13, [ClientState]"
+		const std::uintptr_t lea = FindSig("engine.so", "BE 0C 00 00 00 48 89 C7", "ClientState", -0x22);
+		if (!lea)
 			return false;
-		}
 
-		const auto pResolved = RelToAbs(pSig, 3, 7);
-		interfaces::ClientState = reinterpret_cast<CClientState*>(pResolved);
+		interfaces::ClientState = reinterpret_cast<CClientState*>(RelToAbs(lea, 3, 7));
 	}
 
 	/*
@@ -265,8 +280,8 @@ bool init_global_interfaces()
 	very conveniently placed LEA right where I want it :))
                                undefined achievement_notification_test_command_callback()
              undefined         <UNASSIGNED>   <RETURN>
-                             achievement_notification_test_command_callback  XREF[3]:     _INIT_27:0154177c(*), 024582a4, 
-                                                                                          024e81a4(*)  
+                             achievement_notification_test_command_callback  XREF[3]:     _INIT_27:0154177c(*), 024582a4,
+                                                                                          024e81a4(*)
         015d25f0 48 8D 3D        LEA        RDI,[gHUD]                                       = ??
                  69 EA 97 01
         015d25f7 55              PUSH       RBP
@@ -277,16 +292,13 @@ bool init_global_interfaces()
                  13 00
 	*/
 
-	// HACKHACKHACK: this shit is not a mov instruction!
+	// gHUD is a global object, not a pointer, so no extra dereference (is_object = true)
 	if (!GetGlobalInterface(interfaces::gHUD, "client.so", "48 8D 3D ? ? ? ? 55 48 8D 35 ? ? ? ? 48 89 E5 E8 ? ? ? ? 48 85 C0 74 ? F6 05 ? ? ? ? 01", "gHUD", true))
 		return false;
 
-	uintptr_t CEngineClient_vfunction125 = reinterpret_cast<uintptr_t>(sigscan_module("engine.so", "55 48 89 E5 53 48 83 EC 08 48 8D 1D ? ? ? ? 48 8B 3B 48 8B 07 FF 50 20 84 C0 74 ? 48 8B 3B 48 8B 07"));
+	const std::uintptr_t CEngineClient_vfunction125 = FindSig("engine.so", "55 48 89 E5 53 48 83 EC 08 48 8D 1D ? ? ? ? 48 8B 3B 48 8B 07 FF 50 20 84 C0 74 ? 48 8B 3B 48 8B 07", "CEngineClient_vfunction125");
 	if (!CEngineClient_vfunction125)
-	{
-		std::fprintf(stderr, "[!] Skill Issue Error: CEngineClient_vfunction125 signature broke!\n");
 		return false;
-	}
 
 	interfaces::DemoRecorder = *reinterpret_cast<IDemoRecorder**>(RelToAbs(CEngineClient_vfunction125 + 0x9));
 	if (!interfaces::DemoRecorder)

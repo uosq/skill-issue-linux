@@ -4,7 +4,7 @@
 #include "../features/hookmanager/hookmanager.hpp"
 
 //xref: C_BaseAnimating::Interpolate
-INIT_HOOK(Interpolate, bool, (void* self, float currentTime), "client.so", "55 48 89 E5 41 57 41 56 41 55 41 54 53 48 83 EC 68 4C 8B AF B8 07 00 00")
+INIT_HOOK(Interpolate, bool, (void* self, float currentTime), "client.so", "55 48 89 E5 41 57 41 56 41 55 41 54 53 48 83 EC 78 4C 8B BF B8 07 00 00")
 {
 	if (features::warp.IsShifting() || features::warp.IsRecharging())
 	{

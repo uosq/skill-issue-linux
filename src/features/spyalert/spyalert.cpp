@@ -47,7 +47,7 @@ void SpyAlert::OnFrameStageNotify()
 		if (pPlayer->IsDormant())
 			continue;
 
-		if (!pPlayer->IsPlayer() || pPlayer->IsPlayerAlive())
+		if (!pPlayer->IsPlayer() || !pPlayer->IsPlayerAlive())
 			continue;
 
 		if (pPlayer->m_iClass() != ETFClass::TF_CLASS_SPY)

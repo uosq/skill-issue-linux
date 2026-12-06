@@ -9,7 +9,7 @@
 
 using OverrideViewFn = void (*)(IClientMode* rdi, CViewSetup *pView);
 
-INIT_VTABLE_HOOK(OverrideView, void, (IClientMode* rdi, CViewSetup* pView), interfaces::ClientDLL, 17)
+INIT_VTABLE_HOOK(OverrideView, void, (IClientMode* rdi, CViewSetup* pView), interfaces::ClientMode, 17)
 {
 	original_OverrideView(rdi, pView);
 

@@ -213,7 +213,7 @@ class CBaseAnimatingOverlay : public CBaseAnimating
 
 		using GetNumAnimOverlaysFn	     = int (*)(CBaseAnimatingOverlay *self);
 		static GetNumAnimOverlaysFn original = reinterpret_cast<GetNumAnimOverlaysFn>(sigscan_module(
-		    "client.so", "E8 ? ? ? ? 39 C3 7C ? 45 85 F6 75 ? 48 8B 45 D8 48 85 C0 74 ? 48 8B 75 D0"));
+		    "client.so", "8B 87 20 0C 00 00 C3 90 0F 1F 84 00 00 00 00 00"));
 		return original(this);
 	}
 };

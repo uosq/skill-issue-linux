@@ -3,7 +3,7 @@
 #include "../../sdk/interfaces/interfaces.h"
 #include "../../sdk/signatures/signatures.h"
 
-ADD_SIG_OFF(g_TF_PR, "client.so", "74 ? 80 38 00 49 89 C6", -26)
+ADD_SIG_RIP(g_TF_PR, "client.so", "E8 ? ? ? ? 48 89 1D ? ? ? ? 48 8B 5D F8 C9 C3", 5, 7)
 
 constexpr size_t MAX_PLAYERS = 100; // every player array needs to have 100 indexes as we can be playing on a 100 player server
 
@@ -147,7 +147,7 @@ void CEntities::UpdatePlayerResource()
 	if ( !Sigs::g_TF_PR.GetPointer() )
 		return;
 
-	pPlayerResource = reinterpret_cast<CTFPlayerResource**>(RelToAbs(reinterpret_cast<uintptr_t>(Sigs::g_TF_PR.GetPointer()), 3, 7));
+	pPlayerResource = reinterpret_cast<CTFPlayerResource**>(Sigs::g_TF_PR.GetPointer());
 }
 
 void CEntities::OnGameDisconnect()

@@ -48,7 +48,7 @@ ADD_SIG(CBaseAnimating_UpdateClientSideAnimation, "client.so", "80 BF D0 0A 00 0
 /*
 explained in the function implementation
 */
-ADD_SIG_OFF(CTFPlayer_GetEffectiveInvisibility, "client.so", "F3 0F 11 45 DC 48 8B 00", -29)
+ADD_SIG_OFF(CTFPlayer_GetEffectiveInvisibility, "client.so", "F3 0F 11 45 DC 48 8B 00", -0x29)
 
 bool CTFPlayer::IsPlayerAlive()
 {

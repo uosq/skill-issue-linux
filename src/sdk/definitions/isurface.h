@@ -300,7 +300,7 @@ class ISurface : public IAppSystem
 	{
 		using StartDrawingFn = void (*)(void *);
 		static StartDrawingFn StartDrawingFunc =
-		    (StartDrawingFn)sigscan_module("vguimatsurface.so", "55 48 89 E5 41 54 53 48 89 FB 48 83 EC 20");
+		    (StartDrawingFn)sigscan_module("vguimatsurface.so", "55 48 89 E5 41 54 49 89 FC 53 48 83 EC 20 80 3D ? ? ? ? 00");
 		StartDrawingFunc(this);
 	}
 
@@ -308,7 +308,7 @@ class ISurface : public IAppSystem
 	{
 		using FinishDrawingFn = void (*)(void *);
 		static FinishDrawingFn FinishDrawingFunc =
-		    (FinishDrawingFn)sigscan_module("vguimatsurface.so", "55 31 FF 48 89 E5 41 54");
+		    (FinishDrawingFn)sigscan_module("vguimatsurface.so", "55 31 FF 48 89 E5 53 48 83 EC 18");
 		FinishDrawingFunc(this);
 	}
 };

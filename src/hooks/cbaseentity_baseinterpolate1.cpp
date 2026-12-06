@@ -4,10 +4,10 @@
 
 #include "../sdk/classes/entity.h"
 
-// sig 55 48 89 E5 41 57 49 89 F7 41 56 49 89 CE 41 55 4D 89 CD
+// sig 55 48 89 E5 53 48 89 FB 48 83 EC 08 41 C7 01 01 00 00 00
 // args CBaseEntity* self, float &currentTime, Vector &oldOrigin, QAngle &oldAngles, Vector &oldVel, int &bNoMoreChanges
 
-INIT_HOOK(BaseInterpolatePart1, int, (CBaseEntity *self, float *currentTime, Vector *oldOrigin, QAngle *oldAngles, Vector *oldVel, int *bNoMoreChanges), "client.so", "55 48 89 E5 41 57 49 89 F7 41 56 49 89 CE 41 55 4D 89 CD")
+INIT_HOOK(BaseInterpolatePart1, int, (CBaseEntity *self, float *currentTime, Vector *oldOrigin, QAngle *oldAngles, Vector *oldVel, int *bNoMoreChanges), "client.so", "55 48 89 E5 53 48 89 FB 48 83 EC 08 41 C7 01 01 00 00 00")
 {
 	constexpr int INTERPOLATE_STOP = 0;
 

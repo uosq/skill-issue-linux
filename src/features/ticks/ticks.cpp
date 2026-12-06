@@ -27,8 +27,7 @@
 
 ADD_SIG(net_time_addr, "engine.so", "48 8D 05 ? ? ? ? 66 0F EF C9 F3 0F 5A 8F DC 93 00 00")
 ADD_SIG_OFF(host_frametime_unbounded_addr, "engine.so", "48 8D 51 10 48 89 55 90", -7)
-ADD_SIG_OFF(host_frametime_stddeviation_addr, "engine.so", "89 95 B8 9A FB FF F3 0F 10 08", -15)
-//ADD_SIG(Con_NXPrintf, "engine.so", "55 49 89 F2 48 89 E5 41 55 41 54 49 89 FC 48 81 EC D0 10 00 00")
+ADD_SIG_OFF(host_frametime_stddeviation_addr, "engine.so", "89 95 B8 9A FB FF F3 0F 10 08", -0x15)
 ADD_SIG(Host_ShouldRun, "engine.so", "48 8B 15 ? ? ? ? B8 01 00 00 00 8B 72 58")
 
 using Host_ShouldRunFn = bool (*)(void);

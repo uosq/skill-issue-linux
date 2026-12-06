@@ -63,7 +63,7 @@ bool Spectators::IsSpectated(CTFPlayer *pTarget, std::vector<CTFPlayer*> &out)
 		if (entry == nullptr)
 			continue;
 
-		if (!entry->IsPlayer() || !entry->IsPlayerAlive())
+		if (!entry->IsPlayer() || entry->IsPlayerAlive())
 			continue;
 
 		CTFPlayer *pPlayer = reinterpret_cast<CTFPlayer *>(entry);
