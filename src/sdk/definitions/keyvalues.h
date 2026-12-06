@@ -154,7 +154,7 @@ class KeyValues
 	void SetString(const char* keyName, const char* value)
 	{
 		using orig_KeyValues_SetString = void(*)(KeyValues*, const char*, const char*);
-		static orig_KeyValues_SetString original = reinterpret_cast<orig_KeyValues_SetString>(sigscan_module("client.so", "55 48 89 E5 41 55 41 54 49 89 D4 BA 01 00 00 00 53 48 83 EC 08 E8 ? ? ? ? 48 85 C0 74 ? 80 78 20 01"));
+		static orig_KeyValues_SetString original = reinterpret_cast<orig_KeyValues_SetString>(sigscan_module("client.so", "55 48 89 E5 41 55 41 54 49 89 D4 53 48 89 FB 48 83 EC 08 48 85 F6 74 ? 80 3E 00 74 ? BA 01 00 00 00 E8 ? ? ? ? 48 89 C3 48 85 DB 74 ? 80 7B 20 01"));
 
 		original(this, keyName, value);
 	}
@@ -162,7 +162,7 @@ class KeyValues
 	KeyValues* FindKey(const char* keyName, bool bCreate = false)
 	{
 		using orig_KeyValues_FindKey = KeyValues*(*)(KeyValues*, const char*, bool);
-		static orig_KeyValues_FindKey original = reinterpret_cast<orig_KeyValues_FindKey>(sigscan_module("client.so", "55 48 89 E5 41 57 41 56 41 55 41 54 53 48 89 FB 48 81 EC 18 01 00 00 48 85 F6"));
+		static orig_KeyValues_FindKey original = reinterpret_cast<orig_KeyValues_FindKey>(sigscan_module("client.so", "55 31 C0 B9 20 00 00 00 48 89 E5 41 57 4C 8D BD D0 FE FF FF"));
 
 		return original(this, keyName, bCreate);
 	}

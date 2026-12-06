@@ -273,7 +273,7 @@ void ESP::FillTargets(CTFPlayer* pLocal)
 		if (!player->IsAlive())
 			continue;
 
-		if (!player->IsPlayer() || !player->IsBuilding())
+		if (!player->IsPlayer() && !player->IsBuilding())
 			continue;
 
 		if (!ESP_Utils::IsValidEntity(pLocal, player))

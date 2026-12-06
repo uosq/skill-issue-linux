@@ -108,7 +108,7 @@ static bool ShouldPredictSwing(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 
 	for (auto* pPlayer : AimbotUtils::GetTargets(can_hit_teammates, local_team))
 	{
-		if (pPlayer == nullptr || pPlayer->IsAlive())
+		if (pPlayer == nullptr || !pPlayer->IsAlive())
 			continue;
 
 		bool is_teammate = pPlayer->m_iTeamNum() == local_team;

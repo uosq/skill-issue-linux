@@ -55,7 +55,7 @@ void C_TFViewModel::AddViewModelBob
 #include "../features/hookmanager/hookmanager.hpp"
 #include "../features/misc/misc.h"
 
-INIT_HOOK(CalcViewModelBobHelper, float, (CTFPlayer* pPlayer, BobState_t* pBobState), "client.so", "48 85 F6 0F 84 ? ? ? ? 55 66 0F EF DB")
+INIT_HOOK(CalcViewModelBobHelper, float, (CTFPlayer* pPlayer, BobState_t* pBobState), "client.so", "48 85 F6 0F 84 ? ? ? ? 55 66 0F EF C0")
 {
 	if (!config::viewmodel_bob::enabled.Get())
 		return original_CalcViewModelBobHelper(pPlayer, pBobState);

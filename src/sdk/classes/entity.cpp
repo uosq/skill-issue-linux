@@ -377,7 +377,7 @@ void CBaseEntity::SetCollisionBounds(const Vec3& mins, const Vec3& maxs)
 	*/
 
 	using SetCollisionBoundsFn = void(*)(ICollideable* rdi, const Vec3& mins, const Vec3& maxs);
-	static SetCollisionBoundsFn original = reinterpret_cast<SetCollisionBoundsFn>(sigscan_module("client.so", "55 48 89 E5 41 55 49 89 D5 41 54 49 89 FC 53 48 89 F3 48 83 EC 28 F3 0F 10 47 10"));
+	static SetCollisionBoundsFn original = reinterpret_cast<SetCollisionBoundsFn>(sigscan_module("client.so", "55 48 89 E5 41 56 49 89 F6 41 55 41 54 49 89 D4 53 48 89 FB 48 83 EC 10"));
 
 	original(this->GetCollideable(), mins, maxs);
 }

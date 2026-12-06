@@ -36,7 +36,7 @@ namespace helper
 			inside CHudChat's vtable -> 22 index is ChatPrintf
 			*/
 			using ChatPrintfFn = void (*)(void*, int, int, const char * ...);
-			static ChatPrintfFn chatprintf = reinterpret_cast<ChatPrintfFn>(sigscan_module("client.so", "55 48 89 E5 41 57 41 56 41 55 49 89 FD 41 54 41 89 F4 53 89 D3 48 89 CA"));
+			static ChatPrintfFn chatprintf = reinterpret_cast<ChatPrintfFn>(sigscan_module("client.so", "55 48 89 E5 41 57 41 56 41 89 D6 48 89 CA"));
 
 			chatprintf(hud_chat, iPlayerIndex, iFilter, fmt, std::forward<Args>(args)...);
 		}

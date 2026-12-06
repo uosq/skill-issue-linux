@@ -23,7 +23,7 @@ void* GetItemSchema()
 	*/
 
 	using GetItemSchemaFn = void*(*)();
-	static GetItemSchemaFn original = (GetItemSchemaFn)sigscan_module("client.so", "48 8B 05 ? ? ? ? 55 48 89 E5 41 55 41 54 48 85 C0");
+	static GetItemSchemaFn original = (GetItemSchemaFn)sigscan_module("client.so", "55 48 89 E5 41 56 53 48 83 EC 10 48 8B 1D");
 
 	if (!original)
 		return nullptr;
@@ -59,7 +59,7 @@ void* ItemSchema_GetItemDefinition(int iItemDefinitionIndex)
 	*/
 
 	using GetItemDefinitionFn = void*(*)(void* pSchema, int iItemDefinitionIndex);
-	static GetItemDefinitionFn original = (GetItemDefinitionFn)sigscan_module("client.so", "55 48 89 E5 41 55 41 54 49 89 FC 53 48 83 EC 08 8B 87 4C 01 00 00");
+	static GetItemDefinitionFn original = (GetItemDefinitionFn)sigscan_module("client.so", "55 48 89 E5 41 54 53 8B 87 4C 01 00 00");
 
 	void* pSchema = GetItemSchema();
 
